@@ -224,6 +224,110 @@ a {
     font: inherit;
 }
 
+.primary-link,
+.text-link {
+    text-decoration: none;
+}
+
+.primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 0.85rem 1.25rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fffaf3;
+}
+
+.text-link {
+    color: var(--accent);
+}
+
+.section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.action-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.note-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.note-card,
+.detail-card,
+.empty-state {
+    background: rgba(255, 253, 248, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+}
+
+.note-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.note-card h2 {
+    margin: 0.15rem 0 0;
+}
+
+.note-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.note-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    color: var(--text);
+}
+
+.note-badge-strong {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.note-excerpt {
+    margin: 1rem 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-meta-grid p {
+    margin: 0;
+}
+
+.note-body {
+    line-height: 1.8;
+}
+
 .profile-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -264,6 +368,12 @@ a {
         padding: 1.5rem;
     }
 
+    .section-header,
+    .note-card-header {
+        flex-direction: column;
+    }
+
+    .detail-meta-grid,
     .profile-grid {
         grid-template-columns: 1fr;
     }

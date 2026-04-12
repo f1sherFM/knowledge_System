@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Notes | Knowledge System{% endblock %}
+
+{% block content %}
+<section class="section-header">
+    <div>
+        <p class="eyebrow">Notes</p>
+        <h1>Your notes</h1>
+        <p class="section-copy">Core note workflows only: browse, create, open, and edit.</p>
+    </div>
+    <a class="primary-link" href="{% url 'notes:create' %}">Create note</a>
+</section>
+
+{% if notes %}
+    <section class="note-list">
+        {% for note in notes %}
+            <article class="note-card">
+                <div class="note-card-header">
+                    <div>
+                        <p class="note-meta">
+                            <span class="note-badge">{{ note.get_note_type_display }}</span>
+                            {% if note.is_pinned %}
+                                <span class="note-badge note-badge-strong">Pinned</span>
+                            {% endif %}
+                        </p>
+                        <h2><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h2>
+                    </div>
+                    <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Edit</a>
+                </div>
+                <p class="note-excerpt">{{ note.content|truncatechars:220|default:"Empty note." }}</p>
+                <p class="note-meta">Updated {{ note.updated_at|date:"F j, Y, H:i" }}</p>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No notes yet</h2>
+        <p>Start with a standard note or create a hub note for a topic overview.</p>
+    </section>
+{% endif %}
+{% endblock %}
