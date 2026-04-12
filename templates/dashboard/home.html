@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Knowledge System{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Phase 1 Bootstrap</p>
+    <h1>Backend-first personal knowledge system.</h1>
+    <p class="hero-copy">
+        This project is scaffolded for note-centric workflows with Django templates,
+        HTMX-ready request handling, and clean app boundaries for notes, links, tags,
+        search, accounts, and dashboard views.
+    </p>
+</section>
+
+<section class="card-grid">
+    <article class="card">
+        <h2>Current focus</h2>
+        <p>Project bootstrap only. Domain models and workflows begin in later phases.</p>
+    </article>
+    <article class="card">
+        <h2>Architecture</h2>
+        <p>Thin views, service-based writes, selector-based reads, and server-rendered UI.</p>
+    </article>
+    <article class="card">
+        <h2>Interface</h2>
+        <p>Responsive templates with minimal JavaScript and room for selective HTMX upgrades.</p>
+    </article>
+</section>
+{% endblock %}

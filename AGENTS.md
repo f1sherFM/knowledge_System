@@ -1,0 +1,609 @@
+# Knowledge System
+
+## Product Vision
+
+Knowledge System is a personal knowledge management tool inspired by Obsidian-like workflows.
+
+It is not meant to be a full Obsidian clone.
+It is a focused, server-rendered personal knowledge system for:
+
+- capturing notes
+- linking ideas
+- revisiting knowledge
+- discovering relationships between notes
+- organizing knowledge around hubs / maps of content
+
+The product should feel like a serious personal tool,
+not a generic note-taking CRUD app.
+
+The goal is to build a project that is:
+
+1. genuinely useful for the owner on a regular basis
+2. architecturally strong as a backend portfolio project
+3. extensible enough to grow into a larger personal knowledge ecosystem
+
+---
+
+## Core Product Idea
+
+The system should help answer questions like:
+
+- What do I already know about this topic?
+- How is this note connected to other notes?
+- Which notes should probably be linked, but are currently isolated?
+- Which notes act as hubs for broader themes?
+- Where is my knowledge fragmented or disconnected?
+
+This is a system for:
+
+capture → connect → revisit
+
+It should help the user not only store notes,
+but build a structured knowledge base over time.
+
+---
+
+## Product Philosophy
+
+Build a useful core first.
+
+Correct philosophy:
+
+small useful system  
+→ regular use  
+→ more real notes and connections  
+→ better understanding of what is missing  
+→ careful expansion
+
+Do NOT try to build the full PKM dream system on day one.
+
+---
+
+## Frontend Philosophy
+
+Use:
+
+- Django templates
+- HTMX
+- minimal JavaScript only when necessary
+
+Do NOT use React, Vue, or heavy frontend tooling.
+
+The interface should remain server-rendered, dynamic where helpful, and easy to maintain.
+
+Primary focus remains:
+
+- note model design
+- linking logic
+- retrieval and navigation
+- maintainability
+- real usefulness
+
+---
+
+## Responsive / Mobile UX
+
+The system must work comfortably on both desktop and mobile devices.
+
+Key UX principles:
+
+- note reading must remain comfortable on narrow screens
+- note creation/editing must not become frustrating on mobile
+- navigation between linked notes should stay simple
+- search and note lookup should remain practical on mobile
+- hub notes should remain readable on both desktop and mobile
+
+Design direction:
+
+- desktop can use multi-column layout
+- mobile should collapse into a clean single-column layout
+- note pages should prioritize readability
+- forms should remain practical and not overlong
+- HTMX should reduce friction without turning the app into a JS-heavy interface
+
+Principle:
+
+Desktop for depth, mobile for capture and quick revisits.
+
+---
+
+## Architecture Principles
+
+### Domain rules
+
+- All write operations must go through services
+- All read-heavy queries, searches, backlinks, and aggregations must go through selectors
+- Views must remain thin
+- Forms must remain thin
+- Templates must not contain business logic
+- Multi-step write workflows should use `transaction.atomic()` when needed
+- Avoid fat models
+- Avoid duplicated validation
+- Avoid premature abstractions
+
+### Extensibility rules
+
+- Keep modules loosely coupled
+- Design the system so future features can be added without rewriting the core
+- Do not tightly couple future advanced PKM features into the MVP
+- Do not build speculative “plugin-like” architecture
+
+---
+
+## Project Structure
+
+Suggested Django apps:
+
+- `accounts`
+- `notes`
+- `links`
+- `tags`
+- `search`
+- `dashboard`
+- `api`
+- `core`
+
+---
+
+## App Responsibilities
+
+### accounts
+Authentication and user profile.
+
+### notes
+Core note model and primary note workflows.
+
+### links
+Wiki-style note links, backlinks, and later advanced relationships.
+
+### tags
+Tagging support for notes.
+
+### search
+Search and note retrieval helpers.
+
+### dashboard
+Optional aggregated read views such as recent notes, orphan notes, or knowledge overview.
+
+### api
+Optional DRF layer for future integrations, not required for MVP.
+
+### core
+Shared utilities only:
+- slug helpers
+- parsing helpers
+- shared exceptions
+- utility functions
+
+Do NOT place app-specific business workflows in `core`.
+
+---
+
+## Domain Models
+
+Primary MVP entities:
+
+- Profile
+- Note
+- Tag
+- NoteLink
+
+Potential later entities:
+- typed relationships
+- note history
+- note status/lifecycle
+
+These are explicitly out of MVP unless later phases introduce them.
+
+---
+
+## Profile
+
+Use Django default User + Profile.
+
+Fields:
+
+- user
+- avatar
+- bio
+- created_at
+
+Keep minimal.
+
+---
+
+## Note
+
+This is the core entity of the system.
+
+A Note represents a durable piece of knowledge.
+
+Examples:
+- technical notes
+- learning notes
+- reading notes
+- concept notes
+- project idea notes
+- topic overview notes
+
+Fields:
+
+- title
+- slug
+- content
+- note_type
+- is_pinned
+- created_at
+- updated_at
+
+Rules:
+
+- slug unique
+- slug autogenerated
+- slug immutable after creation
+
+### Note types for MVP
+
+Keep note types simple:
+
+- standard
+- hub
+
+`hub` notes are used for MOC / topic overview style notes.
+
+Do NOT add status/lifecycle fields in MVP.
+
+---
+
+## Tag
+
+Fields:
+
+- name
+- slug
+- created_at
+
+Rules:
+
+- slug unique
+- slug autogenerated
+- slug immutable
+- keep tag model simple
+
+---
+
+## NoteLink
+
+Represents a wiki-style directed link from one note to another.
+
+Fields:
+
+- from_note
+- to_note
+- created_at
+
+Rules:
+
+- unique pair (`from_note`, `to_note`)
+- links should be derived from note content parsing
+- do not make users manually manage low-level links in MVP
+
+This is the base relationship layer for MVP.
+
+Do NOT add typed relationships in MVP.
+
+---
+
+## MVP Feature Set
+
+The MVP must include:
+
+- notes CRUD
+- wiki-style links using `[[Note Title]]`
+- automatic link syncing from note content
+- backlinks
+- tags
+- search
+- hub / MOC notes
+- unlinked mentions
+- minimal HTMX enhancements where useful
+
+---
+
+## Wiki Links
+
+Wiki links are a foundational feature.
+
+Example:
+
+```text
+[[Django ORM]]
+[[PostgreSQL]]
+
+Expected behavior:
+
+- the system parses note content for `[[...]]`
+- it identifies referenced note titles
+- it creates or updates links in the `NoteLink` table
+- backlinks are visible on the target note
+
+Important:
+
+- wiki links are base functionality, not a special premium feature
+- the MVP must support them reliably
+
+---
+
+## Hub / MOC Notes
+
+Hub notes are part of the MVP.
+
+Purpose:
+
+- provide higher-level thematic entry points
+- collect and organize related notes
+- help the user structure knowledge intentionally
+
+A hub note is still a normal note,
+but with `note_type = hub`.
+
+The system does NOT need special graph UI for hub notes.
+Their value comes from content and linked navigation.
+
+---
+
+## Unlinked Mentions
+
+Unlinked mentions are part of the MVP.
+
+Purpose:
+
+- detect when note content mentions another note title
+  without using explicit `[[...]]` wiki links
+- help the user discover missing connections
+
+Expected behavior:
+
+- note detail page may show possible unlinked mentions
+- this should remain lightweight and practical
+- do not turn it into an NLP system
+- simple title-based mention detection is enough for MVP
+
+Important:
+
+- keep this feature understandable and deterministic
+- no AI, embeddings, or semantic matching
+
+---
+
+## Search
+
+The MVP must include practical note retrieval.
+
+Search should support:
+
+- title search
+- content search
+- tag-based search
+
+MVP search can remain simple.
+
+Do NOT build advanced full-text search infrastructure in MVP unless it is clearly needed.
+
+---
+
+## Backlinks
+
+Each note should show:
+
+- notes it links to
+- notes that link to it
+
+Backlinks are a core part of the knowledge experience.
+
+The UI should make backlinks easy to inspect,
+but should remain simple and readable.
+
+---
+
+## Dashboard / Overview
+
+Dashboard is optional in the MVP,
+but a lightweight overview page is useful.
+
+Possible MVP dashboard use cases:
+
+- recent notes
+- pinned notes
+- hub notes
+- notes without backlinks (optional later)
+- recent updates
+
+Keep this light.
+This project is primarily note-centric, not dashboard-centric.
+
+---
+
+## Explicitly Out of Scope for MVP
+
+Do NOT implement initially:
+
+- graph visualization
+- typed relationships
+- note version history
+- note lifecycle/status system
+- AI summaries
+- semantic search
+- collaboration
+- comments
+- rich text editor
+- markdown editor complexity beyond what is truly needed
+- attachments/files
+- reminders/notifications
+- calendar sync
+- plugin system
+
+---
+
+## Read / Write Architecture
+
+### Services
+
+All write workflows must live in app-level `services.py`.
+
+Examples:
+
+#### `notes/services.py`
+
+- `create_note(...)`
+- `update_note(...)`
+- `pin_note(...)`
+- `unpin_note(...)`
+
+#### `links/services.py`
+
+- `sync_note_links(...)`
+- `rebuild_note_links(...)` if needed
+
+#### `tags/services.py`
+
+- `sync_note_tags(...)`
+
+Services should:
+
+- validate workflows
+- encapsulate state changes
+- coordinate parsing/sync when note content changes
+- use `transaction.atomic()` when multiple writes happen together
+
+---
+
+### Selectors
+
+All read/query logic must live in app-level `selectors.py`.
+
+Examples:
+
+#### `notes/selectors.py`
+
+- `get_note_by_slug(...)`
+- `get_recent_notes(...)`
+- `get_hub_notes(...)`
+- `get_pinned_notes(...)`
+
+#### `links/selectors.py`
+
+- `get_note_links(...)`
+- `get_note_backlinks(...)`
+- `get_unlinked_mentions(...)`
+
+#### `search/selectors.py`
+
+- `search_notes(...)`
+
+Selectors should:
+
+- centralize ORM logic
+- use `select_related` / `prefetch_related` where useful
+- provide clean read models for templates
+
+---
+
+## Parsing Rules
+
+Wiki-link parsing is important enough to treat as a dedicated concern.
+
+Guidelines:
+
+- parsing logic should be deterministic
+- keep title matching rules simple and explicit
+- avoid heuristic-heavy behavior in MVP
+- do not silently auto-create notes unless explicitly desired later
+
+For MVP:
+
+- linking should work against existing notes
+- missing links may be shown as unresolved references later if needed
+- do not overengineer parser complexity
+
+---
+
+## Permissions
+
+This is a personal system for now, so permissions can remain simple.
+
+Use:
+
+- login required for core pages
+- centralized permission helpers only if needed
+- avoid scattering access logic across views
+
+Even if the system is single-user-oriented, keep architecture clean.
+
+---
+
+## Testing Strategy
+
+Prioritize:
+
+1. service-level tests
+2. selector tests
+3. major note flow tests
+4. parsing and linking behavior tests
+
+Critical tests:
+
+- create/update note
+- slug generation and immutability
+- wiki-link parsing and sync
+- backlinks retrieval
+- hub note filtering
+- unlinked mention detection
+- note search
+- tag syncing if tags are in MVP
+
+Do NOT overfocus on cosmetic HTML tests.
+
+---
+
+## Database Strategy
+
+### Development
+
+Use SQLite by default.
+
+### Production
+
+Use PostgreSQL.
+
+### Rules
+
+- If `DATABASE_URL` exists → use PostgreSQL
+- Otherwise → fallback to SQLite
+
+Avoid PostgreSQL-only features during MVP.
+
+Examples to avoid early:
+
+- PostgreSQL full-text extensions
+- PostgreSQL-specific JSON querying
+- vendor-specific search features
+
+Maintain database-agnostic architecture where practical.
+
+---
+
+## Final Goal
+
+The final product should feel like:
+
+- a real personal knowledge tool
+- an Obsidian-inspired but backend-driven system
+- a strong backend portfolio project
+- a meaningful part of a larger personal ecosystem
+
+It should not feel like:
+
+- a generic notes CRUD
+- a fake Obsidian clone with surface-level features
+- an overengineered research project
