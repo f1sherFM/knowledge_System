@@ -9,8 +9,12 @@ def create_note(
     title: str,
     content: str,
     note_type: str = Note.NoteType.STANDARD,
+    tags_input: str = "",
     is_pinned: bool = False,
 ) -> Note:
+    from links.services import sync_note_links
+    from tags.services import sync_note_tags
+
     note = Note(
         title=title,
         content=content,
@@ -19,6 +23,8 @@ def create_note(
     )
     note.full_clean(exclude=["slug"])
     note.save()
+    sync_note_tags(note=note, raw_tags=tags_input)
+    sync_note_links(note=note)
     return note
 
 
@@ -29,14 +35,20 @@ def update_note(
     title: str,
     content: str,
     note_type: str,
+    tags_input: str,
     is_pinned: bool,
 ) -> Note:
+    from links.services import sync_note_links
+    from tags.services import sync_note_tags
+
     note.title = title
     note.content = content
     note.note_type = note_type
     note.is_pinned = is_pinned
     note.full_clean(exclude=["slug"])
     note.save()
+    sync_note_tags(note=note, raw_tags=tags_input)
+    sync_note_links(note=note)
     return note
 
 

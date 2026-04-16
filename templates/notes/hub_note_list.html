@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Hub Notes | Knowledge System{% endblock %}
+
+{% block content %}
+<section class="section-header">
+    <div>
+        <p class="eyebrow">Hub Notes</p>
+        <h1>Thematic entry points</h1>
+        <p class="section-copy">Hub notes collect and organize broader topics without becoming a separate note type system.</p>
+    </div>
+    <div class="action-row">
+        <a class="text-link" href="{% url 'notes:list' %}">All notes</a>
+        <a class="primary-link" href="{% url 'notes:create' %}">Create note</a>
+    </div>
+</section>
+
+{% if notes %}
+    <section class="note-list">
+        {% for note in notes %}
+            <article class="note-card hub-card">
+                <div class="note-card-header">
+                    <div>
+                        <p class="note-meta">
+                            <span class="note-badge note-badge-strong">Hub</span>
+                            {% if note.is_pinned %}
+                                <span class="note-badge">Pinned</span>
+                            {% endif %}
+                        </p>
+                        <h2><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h2>
+                    </div>
+                    <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Edit</a>
+                </div>
+                <p class="note-excerpt">{{ note.content|truncatechars:240|default:"Empty hub note." }}</p>
+                {% if note.tags.all %}
+                    <p class="tag-row">
+                        {% for tag in note.tags.all %}
+                            <a class="tag-chip" href="{% url 'tags:detail' slug=tag.slug %}">#{{ tag.name }}</a>
+                        {% endfor %}
+                    </p>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No hub notes yet</h2>
+        <p>Create a note with the <strong>hub</strong> type to build thematic entry points for your knowledge base.</p>
+    </section>
+{% endif %}
+{% endblock %}

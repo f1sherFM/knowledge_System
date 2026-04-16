@@ -16,6 +16,7 @@ class Note(models.Model):
         choices=NoteType.choices,
         default=NoteType.STANDARD,
     )
+    tags = models.ManyToManyField("tags.Tag", blank=True, related_name="notes")
     is_pinned = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

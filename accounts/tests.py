@@ -43,4 +43,7 @@ class AccountsFlowTests(TestCase):
         self.assertContains(profile_response, "reader")
 
         logout_response = self.client.post(reverse("accounts:logout"))
-        self.assertRedirects(logout_response, reverse("dashboard:home"))
+        self.assertRedirects(logout_response, reverse("dashboard:home"), fetch_redirect_response=False)
+
+        home_response = self.client.get(reverse("dashboard:home"))
+        self.assertRedirects(home_response, f"{reverse('accounts:login')}?next={reverse('dashboard:home')}")

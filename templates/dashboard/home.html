@@ -4,27 +4,127 @@
 
 {% block content %}
 <section class="hero">
-    <p class="eyebrow">Phase 1 Bootstrap</p>
-    <h1>Backend-first personal knowledge system.</h1>
+    <p class="eyebrow">Overview</p>
+    <h1>Revisit your knowledge base with less friction.</h1>
     <p class="hero-copy">
-        This project is scaffolded for note-centric workflows with Django templates,
-        HTMX-ready request handling, and clean app boundaries for notes, links, tags,
-        search, accounts, and dashboard views.
+        Start from recent notes, jump into pinned working notes, or enter broader
+        topics through hub notes. The overview stays lightweight so the product
+        remains centered on notes, links, and practical navigation.
     </p>
+    <div class="action-row">
+        <a class="primary-link" href="{% url 'notes:create' %}">Create note</a>
+        <a class="text-link" href="{% url 'notes:list' %}">Browse all notes</a>
+        <a class="text-link" href="{% url 'search:results' %}">Search notes</a>
+    </div>
 </section>
 
-<section class="card-grid">
-    <article class="card">
-        <h2>Current focus</h2>
-        <p>Project bootstrap only. Domain models and workflows begin in later phases.</p>
+<section class="overview-grid">
+    <article class="detail-card overview-section">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Recent Notes</p>
+                <h2>Newest captures</h2>
+            </div>
+            <a class="text-link" href="{% url 'notes:list' %}">All notes</a>
+        </div>
+        {% if recent_notes %}
+            <div class="overview-note-list">
+                {% for note in recent_notes %}
+                    <article class="overview-note-item">
+                        <div class="note-card-header">
+                            <div>
+                                <p class="note-meta">
+                                    <span class="note-badge">{{ note.get_note_type_display }}</span>
+                                    {% if note.is_pinned %}
+                                        <span class="note-badge note-badge-strong">Pinned</span>
+                                    {% endif %}
+                                </p>
+                                <h3><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h3>
+                            </div>
+                            <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Edit</a>
+                        </div>
+                        <p class="note-excerpt">{{ note.content|truncatechars:160|default:"Empty note." }}</p>
+                        <p class="note-meta">Created {{ note.created_at|date:"F j, Y, H:i" }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-copy">No notes yet. Start with a standard note or create a hub note for a topic overview.</p>
+        {% endif %}
     </article>
-    <article class="card">
-        <h2>Architecture</h2>
-        <p>Thin views, service-based writes, selector-based reads, and server-rendered UI.</p>
-    </article>
-    <article class="card">
-        <h2>Interface</h2>
-        <p>Responsive templates with minimal JavaScript and room for selective HTMX upgrades.</p>
-    </article>
+
+    <div class="overview-stack">
+        <article class="detail-card overview-section">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Pinned Notes</p>
+                    <h2>Working set</h2>
+                </div>
+                <span class="note-badge">{{ pinned_count }}</span>
+            </div>
+            {% if pinned_notes %}
+                <ul class="link-list compact-list">
+                    {% for note in pinned_notes %}
+                        <li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-copy">No pinned notes yet.</p>
+            {% endif %}
+        </article>
+
+        <article class="detail-card overview-section">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Hub Notes</p>
+                    <h2>Thematic entry points</h2>
+                </div>
+                <a class="text-link" href="{% url 'notes:hub_list' %}">All hubs</a>
+            </div>
+            {% if hub_notes %}
+                <ul class="link-list compact-list">
+                    {% for note in hub_notes %}
+                        <li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-copy">No hub notes yet.</p>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<section class="detail-card overview-section">
+    <div class="section-header">
+        <div>
+            <p class="eyebrow">Recently Updated</p>
+            <h2>Notes you touched most recently</h2>
+        </div>
+        <a class="text-link" href="{% url 'notes:list' %}">Browse notes</a>
+    </div>
+    {% if recently_updated_notes %}
+        <div class="overview-note-list">
+            {% for note in recently_updated_notes %}
+                <article class="overview-note-item">
+                    <div class="note-card-header">
+                        <div>
+                            <p class="note-meta">
+                                <span class="note-badge">{{ note.get_note_type_display }}</span>
+                                {% if note.is_pinned %}
+                                    <span class="note-badge note-badge-strong">Pinned</span>
+                                {% endif %}
+                            </p>
+                            <h3><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h3>
+                        </div>
+                        <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Edit</a>
+                    </div>
+                    <p class="note-excerpt">{{ note.content|truncatechars:140|default:"Empty note." }}</p>
+                    <p class="note-meta">Updated {{ note.updated_at|date:"F j, Y, H:i" }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-copy">Recent updates will appear here as you work with your notes.</p>
+    {% endif %}
 </section>
 {% endblock %}

@@ -51,6 +51,32 @@ Hub notes and unlinked mentions are intentionally part of the MVP because they s
 
 ---
 
+## Released
+
+### v0.1.0 - MVP
+
+Shipped scope:
+
+- accounts, signup, login, logout, and profile
+- notes with immutable slugs
+- note types: standard and hub
+- tags and tag pages
+- wiki links with persisted `NoteLink` rows
+- backlinks on note detail
+- deterministic unlinked mentions
+- title/content/tag search
+- pinned notes
+- lightweight overview page
+- selective HTMX improvements for note save and search refresh
+- MVP workflow-oriented test coverage
+
+Notes:
+
+This release establishes the first portfolio-ready and genuinely usable version of Knowledge System.
+It is intentionally note-centric and avoids roadmap features that would expand the product before the core linked-note workflow is proven.
+
+---
+
 ## Planned
 
 ### Guiding Structure

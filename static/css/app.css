@@ -224,6 +224,11 @@ a {
     font: inherit;
 }
 
+.htmx-request .primary-button,
+.primary-button.htmx-request {
+    opacity: 0.75;
+}
+
 .primary-link,
 .text-link {
     text-decoration: none;
@@ -273,6 +278,56 @@ a {
     padding: 1.5rem;
 }
 
+.overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: 1rem;
+}
+
+.overview-stack,
+.overview-note-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.overview-section h2,
+.overview-section h3 {
+    margin-top: 0;
+}
+
+.overview-note-item {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.overview-note-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.compact-list {
+    gap: 0.75rem;
+}
+
+.hub-card,
+.hub-banner,
+.hub-header {
+    border-color: #c48a4a;
+}
+
+.hub-banner {
+    background: linear-gradient(135deg, rgba(250, 235, 213, 0.95), rgba(255, 248, 239, 0.98));
+    border: 1px solid #c48a4a;
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+}
+
+.hub-banner h2 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+}
+
 .note-card-header {
     display: flex;
     align-items: flex-start;
@@ -313,6 +368,23 @@ a {
     line-height: 1.6;
 }
 
+.tag-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0 0 1rem;
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    color: var(--accent);
+    text-decoration: none;
+}
+
 .detail-meta-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -326,6 +398,30 @@ a {
 
 .note-body {
     line-height: 1.8;
+}
+
+.link-panels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.link-panels h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.link-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.empty-copy {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
 }
 
 .profile-grid {
@@ -364,6 +460,10 @@ a {
         grid-template-columns: 1fr;
     }
 
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+
     .form-card {
         padding: 1.5rem;
     }
@@ -374,6 +474,7 @@ a {
     }
 
     .detail-meta-grid,
+    .link-panels,
     .profile-grid {
         grid-template-columns: 1fr;
     }

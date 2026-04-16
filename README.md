@@ -1,0 +1,306 @@
+# Knowledge System
+
+Knowledge System is a backend-first personal knowledge management project inspired by Obsidian-like workflows.
+
+It is not trying to be a full Obsidian clone. The goal of the MVP is a focused, server-rendered knowledge tool for capturing notes, linking ideas, revisiting knowledge, and navigating topics through hubs and relationships between notes.
+
+The project is designed to be:
+
+- useful as a real personal tool
+- strong as a Django/backend portfolio project
+- clean enough to extend later without overengineering the MVP
+
+## Product Vision
+
+The system is built around a simple workflow:
+
+capture -> connect -> revisit
+
+Instead of treating notes as isolated CRUD records, the MVP already treats a note as part of a growing knowledge base.
+
+The product tries to help answer practical questions such as:
+
+- What do I already know about this topic?
+- Which notes connect to this one?
+- Which notes act as hubs for a broader theme?
+- Which note titles are mentioned but not yet linked?
+
+That is why wiki links, backlinks, hub notes, and unlinked mentions are part of the MVP itself rather than being postponed to a future version.
+
+## MVP Features
+
+Implemented in the current project:
+
+- accounts, signup, login, logout, and a minimal profile page
+- note creation, editing, listing, and detail pages
+- immutable auto-generated note slugs
+- note types: `standard` and `hub`
+- pinned notes
+- tag syncing during note create/update
+- wiki-link parsing from `[[Note Title]]`
+- persisted directed note links
+- backlinks on note detail pages
+- deterministic unlinked mention detection
+- title/content/tag search
+- lightweight knowledge overview page
+- selective HTMX enhancements for:
+  - note create/edit submit flows
+  - search result refresh
+
+Explicitly not implemented in the MVP:
+
+- graph visualization
+- typed relationships
+- note history/versioning
+- lifecycle/status systems
+- AI summaries
+- semantic search
+- collaboration/comments
+- real-time editing
+- plugin architecture
+
+## Why Hub Notes and Unlinked Mentions Are Already in the MVP
+
+This project is meant to feel like a knowledge tool from the start, not a generic notes app with extra features planned for later.
+
+`hub` notes are included in the MVP because they provide thematic entry points across the knowledge base without requiring any extra domain model. They are still normal notes, but they make the system more useful for revisiting topics.
+
+Unlinked mentions are included in the MVP because they support the core value of connection discovery. The implemented behavior stays deliberately lightweight and deterministic: it only checks existing note titles in note content, excludes the current note, and avoids suggesting notes that are already linked explicitly.
+
+## Architecture
+
+The project follows a clear read/write split:
+
+- write workflows live in app-level `services.py`
+- read/query logic lives in app-level `selectors.py`
+- views stay thin
+- forms stay thin
+- templates contain presentation only, not business logic
+
+This keeps domain behavior testable and avoids pushing workflow logic into Django views or templates.
+
+Examples in the current MVP:
+
+- `notes/services.py` handles note creation, note update, and pin/unpin workflows
+- `tags/services.py` handles deterministic tag normalization and syncing
+- `links/services.py` handles wiki-link extraction and link synchronization
+- `notes/selectors.py`, `links/selectors.py`, `search/selectors.py`, and `dashboard/selectors.py` centralize read logic
+
+### Core Domain Models
+
+- `Profile`: linked to Django `User`
+- `Note`: title, slug, content, note type, pinned flag, timestamps
+- `Tag`: simple reusable note tags with immutable slug
+- `NoteLink`: directed wiki-style relationship between notes
+
+## Tech Stack
+
+- Python
+- Django
+- Django templates
+- HTMX
+- SQLite for local development
+- PostgreSQL via `DATABASE_URL` in production
+- Pillow for profile avatar support
+- Ruff for linting
+
+No React, Vue, or frontend-heavy client architecture is used. The app is intentionally server-rendered with small HTMX improvements where they help.
+
+## Project Structure
+
+```text
+accounts/   authentication, signup/login/logout, profile
+notes/      core note model and note workflows
+links/      wiki-link parsing, link persistence, backlinks, unlinked mentions
+tags/       tagging support
+search/     practical note search
+dashboard/  lightweight overview page
+core/       reserved for shared utilities
+api/        reserved for future integration work, not used by the MVP
+templates/  Django templates
+static/     CSS and static assets
+```
+
+## Key Behavior
+
+### Notes
+
+- Note slugs are generated automatically on creation.
+- Note slugs are immutable after creation.
+- `note_type` supports `standard` and `hub`.
+- Notes can be pinned.
+
+### Tags
+
+- Tags are entered through the note form as a comma-separated input.
+- Tag syncing is deterministic and handled through services.
+- Tag slugs are generated automatically and remain immutable.
+
+### Wiki Links and Backlinks
+
+- The system parses `[[Note Title]]` references from note content.
+- Links are created only for existing notes in the MVP.
+- Links are resynced whenever note content changes.
+- Each note detail page shows outgoing links and backlinks.
+
+### Unlinked Mentions
+
+- The system checks plain note content for existing note titles.
+- Matching is deterministic and title-based.
+- The current note is excluded.
+- Already linked notes are excluded.
+- No links are auto-created.
+
+### Search
+
+The current search supports:
+
+- title matches
+- content matches
+- tag matches
+
+It stays database-agnostic and does not use PostgreSQL-only search features.
+
+## Overview Page
+
+The home page is intentionally lightweight and note-centric. It helps with revisit and navigation through:
+
+- recent notes
+- recently updated notes
+- pinned notes
+- hub notes
+
+This is intentionally not an analytics dashboard.
+
+## Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/f1sherFM/knowledge_System.git
+cd knowledge_System
+```
+
+### 2. Create and activate a virtual environment
+
+Windows PowerShell:
+
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+macOS/Linux:
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Copy `.env.example` to `.env` and adjust values as needed.
+
+Example:
+
+```env
+SECRET_KEY=change-me
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+TIME_ZONE=Asia/Yekaterinburg
+# DATABASE_URL=postgresql://user:password@localhost:5432/knowledge_system
+```
+
+### 5. Apply migrations
+
+```bash
+python manage.py migrate
+```
+
+### 6. Create a superuser
+
+```bash
+python manage.py createsuperuser
+```
+
+### 7. Run the development server
+
+```bash
+python manage.py runserver
+```
+
+Open:
+
+- app: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- admin: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+
+## Database Strategy
+
+The project follows an environment-driven database setup:
+
+- local development defaults to SQLite
+- if `DATABASE_URL` is provided, Django uses that database instead
+- production is intended to use PostgreSQL
+
+This keeps local setup simple while preserving a realistic deployment path.
+
+The MVP intentionally avoids PostgreSQL-only features so the application remains practical in both environments.
+
+## Running Checks and Tests
+
+Project checks:
+
+```bash
+python manage.py check
+```
+
+Linting:
+
+```bash
+python -m ruff check .
+```
+
+Full relevant test suite:
+
+```bash
+python manage.py test notes tags links search dashboard accounts
+```
+
+## Screenshots
+
+Suggested portfolio screenshots to add later:
+
+- overview page
+- note detail page with outgoing links, backlinks, and unlinked mentions
+- hub notes listing
+- search results
+- note create/edit flow
+
+If you add screenshots, place them in a dedicated folder such as `docs/screenshots/` and update this section with embedded images.
+
+## Roadmap Context
+
+The repository includes planning documents for later evolution:
+
+- `AGENTS.md`
+- `IMPLEMENTATION_PLAN.md`
+- `ROADMAP.md`
+
+The current README describes the implemented MVP only. Future roadmap ideas such as richer relationship models, analytics, or broader ecosystem features should not be read as already shipped behavior.
+
+## Portfolio Review Notes
+
+For a reviewer, the most important aspects of this project are:
+
+- the note-centric product framing
+- the read/write architecture with services and selectors
+- deterministic wiki-link and unlinked-mention behavior
+- selective HTMX use without turning the app into a JS-heavy system
+- SQLite-to-PostgreSQL deployment strategy
+- practical test coverage around domain workflows and invariants

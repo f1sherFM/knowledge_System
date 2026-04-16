@@ -1,0 +1,40 @@
+{% if query %}
+    {% if results %}
+        <section class="note-list">
+            {% for note in results %}
+                <article class="note-card">
+                    <div class="note-card-header">
+                        <div>
+                            <p class="note-meta">
+                                <span class="note-badge">{{ note.get_note_type_display }}</span>
+                                {% if note.is_pinned %}
+                                    <span class="note-badge note-badge-strong">Pinned</span>
+                                {% endif %}
+                            </p>
+                            <h2><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h2>
+                        </div>
+                        <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Edit</a>
+                    </div>
+                    <p class="note-excerpt">{{ note.content|truncatechars:220|default:"Empty note." }}</p>
+                    {% if note.tags.all %}
+                        <p class="tag-row">
+                            {% for tag in note.tags.all %}
+                                <a class="tag-chip" href="{% url 'tags:detail' slug=tag.slug %}">#{{ tag.name }}</a>
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="empty-state">
+            <h2>No notes matched your search.</h2>
+            <p>Try a title keyword, a phrase from the note body, or a tag name.</p>
+        </section>
+    {% endif %}
+{% else %}
+    <section class="empty-state">
+        <h2>Enter a search term to find notes by title, content, or tags.</h2>
+        <p>This search stays simple and practical for the MVP.</p>
+    </section>
+{% endif %}
