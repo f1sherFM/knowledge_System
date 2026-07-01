@@ -252,6 +252,55 @@ This keeps local setup simple while preserving a realistic deployment path.
 
 The MVP intentionally avoids PostgreSQL-only features so the application remains practical in both environments.
 
+## Service Readiness
+
+The app includes a lightweight health endpoint for deployment checks:
+
+```bash
+curl http://127.0.0.1:8000/healthz/
+```
+
+Expected response:
+
+```json
+{"status": "ok", "service": "knowledge_system"}
+```
+
+Production-oriented runtime support includes:
+
+- environment-driven settings through `.env`
+- PostgreSQL support through `DATABASE_URL`
+- WhiteNoise static file serving
+- Gunicorn runtime for Linux deployment
+- Docker image and entrypoint
+- automatic `migrate` and `collectstatic` during container startup
+
+Important production environment variables:
+
+```env
+SECRET_KEY=replace-with-a-real-secret
+DEBUG=False
+ALLOWED_HOSTS=knowledge.example.com,127.0.0.1
+CSRF_TRUSTED_ORIGINS=https://knowledge.example.com
+DATABASE_URL=postgresql://user:password@postgres:5432/knowledge_system
+SECURE_PROXY_SSL_HEADER=True
+SECURE_SSL_REDIRECT=True
+SECURE_HSTS_SECONDS=31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS=True
+SECURE_HSTS_PRELOAD=False
+SESSION_COOKIE_SECURE=True
+CSRF_COOKIE_SECURE=True
+```
+
+Set `SECURE_HSTS_PRELOAD=True` only after the production domain is permanently served over HTTPS and is ready for browser preload submission.
+
+Build and run with Docker:
+
+```bash
+docker build -t knowledge-system .
+docker run --env-file .env -p 8000:8000 knowledge-system
+```
+
 ## Running Checks and Tests
 
 Project checks:

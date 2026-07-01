@@ -40,6 +40,28 @@ ALLOWED_HOSTS = [
     for host in os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+DEV_DASHBOARD_URL = os.environ.get("DEV_DASHBOARD_URL", "http://127.0.0.1:8101")
+KNOWLEDGE_SYSTEM_URL = os.environ.get("KNOWLEDGE_SYSTEM_URL", "http://127.0.0.1:8102")
+KNOWLEDGE_BASE_URL = os.environ.get("KNOWLEDGE_BASE_URL", "http://127.0.0.1:8103")
+TASK_MANAGER_URL = os.environ.get("TASK_MANAGER_URL", "http://127.0.0.1:8104")
+ECOSYSTEM_CURRENT_SERVICE = os.environ.get("ECOSYSTEM_CURRENT_SERVICE", "knowledge_system")
+ECOSYSTEM_URLS = {
+    "dev_dashboard": DEV_DASHBOARD_URL,
+    "knowledge_system": KNOWLEDGE_SYSTEM_URL,
+    "knowledge_base": KNOWLEDGE_BASE_URL,
+    "team_task_manager": TASK_MANAGER_URL,
+}
+ECOSYSTEM_APPS = [
+    {"id": "dev_dashboard", "label": "Home", "url": DEV_DASHBOARD_URL},
+    {"id": "knowledge_system", "label": "Knowledge", "url": KNOWLEDGE_SYSTEM_URL},
+    {"id": "knowledge_base", "label": "Base", "url": KNOWLEDGE_BASE_URL},
+    {"id": "team_task_manager", "label": "Tasks", "url": TASK_MANAGER_URL},
+]
 
 
 INSTALLED_APPS = [
@@ -71,6 +93,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
 ROOT_URLCONF = "knowledge_system.urls"
 
 TEMPLATES = [
@@ -83,6 +108,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.ecosystem",
             ],
         },
     },
@@ -131,9 +157,33 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https")
+    if env_bool("SECURE_PROXY_SSL_HEADER", default=False)
+    else None
+)
+SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", default=False)
+SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
+SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", default=False)
+SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", default=not DEBUG)
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:profile"
