@@ -12,3 +12,14 @@ class NoteForm(forms.Form):
         help_text="Comma-separated tags, for example: django, pkm, architecture",
     )
     is_pinned = forms.BooleanField(required=False)
+
+
+class NoteEditForm(NoteForm):
+    edit_token = forms.CharField(
+        label="Edit version",
+        widget=forms.HiddenInput,
+        max_length=2048,
+        error_messages={
+            "required": "This edit has no saved version. Copy your draft and reopen the note.",
+        },
+    )

@@ -1,38 +1,22 @@
-from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpResponseRedirect
-from django.urls import reverse, reverse_lazy
-from django.views.generic import DetailView, FormView
+from django.http import HttpResponseForbidden
+from django.urls import reverse_lazy
+from django.views.generic import DetailView, View
 
-from .forms import KnowledgeAuthenticationForm, SignupForm
+from .forms import KnowledgeAuthenticationForm
 from .models import Profile
 from .selectors import get_profile_for_user
-from .services import create_user_account
 
 
-class SignupView(FormView):
-    form_class = SignupForm
-    template_name = "accounts/signup.html"
+class SignupView(View):
+    """Public enrollment is never an ownership bootstrap mechanism."""
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            return HttpResponseRedirect(reverse("accounts:profile"))
-        return super().dispatch(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        user = create_user_account(
-            username=form.cleaned_data["username"],
-            email=form.cleaned_data["email"],
-            password=form.cleaned_data["password1"],
+        return HttpResponseForbidden(
+            "Public registration is disabled. Ask the notebook operator "
+            "to provision the owner account."
         )
-        login(self.request, user)
-        messages.success(self.request, "Your account is ready.")
-        return HttpResponseRedirect(self.get_success_url())
-
-    def get_success_url(self) -> str:
-        return reverse("accounts:profile")
 
 
 class KnowledgeLoginView(LoginView):
