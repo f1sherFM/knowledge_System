@@ -31,7 +31,7 @@ That is why wiki links, backlinks, hub notes, and unlinked mentions are part of 
 
 Implemented in the current project:
 
-- accounts, signup, login, logout, and a minimal profile page
+- operator-provisioned owner account, login, logout, and a minimal profile page
 - note creation, editing, listing, and detail pages
 - immutable auto-generated note slugs
 - note types: `standard` and `hub`
@@ -109,7 +109,7 @@ No React, Vue, or frontend-heavy client architecture is used. The app is intenti
 ## Project Structure
 
 ```text
-accounts/   authentication, signup/login/logout, profile
+accounts/   owner authentication, login/logout, profile
 notes/      core note model and note workflows
 links/      wiki-link parsing, link persistence, backlinks, unlinked mentions
 tags/       tagging support
@@ -223,11 +223,30 @@ TIME_ZONE=Asia/Yekaterinburg
 python manage.py migrate
 ```
 
-### 6. Create a superuser
+### 6. Provision the notebook owner
 
 ```bash
 python manage.py createsuperuser
 ```
+
+This MVP is a **single-owner notebook**, not a shared or multi-tenant workspace.
+Public signup is closed, including on an empty installation. Provision the
+owner from the operator's terminal, then set `NANDE_OWNER_USERNAME` to their
+exact existing username. The same admission policy applies to the app and
+Django admin; the owner can use admin only with Django's normal staff permission.
+Existing notes are read-only in Django admin: use its **Open guarded note
+editor** link to edit a saved note with version/conflict protection. Admin
+add, browse and delete retain their normal Django permissions. Forms opened
+in the old admin before this upgrade cannot save over newer edits.
+
+If the setting is omitted, only a single existing active user may authenticate.
+Zero active accounts, multiple active accounts, or a configured username that
+does not identify an active account cannot sign in until the operator explicitly
+provisions or selects the intended owner. Existing users and notes are retained;
+the setting does not reassign any notes or delete any accounts. If upgrading an
+existing installation with multiple users, set the intended owner before
+restarting. Previously signed-in sessions must authenticate again after the
+backend change. Keep the explicit owner configured in production.
 
 ### 7. Run the development server
 
@@ -278,8 +297,10 @@ Production-oriented runtime support includes:
 Important production environment variables:
 
 ```env
-SECRET_KEY=replace-with-a-real-secret
+SECRET_KEY=<generated-secret>
 DEBUG=False
+NANDE_OWNER_USERNAME=<existing-owner-username>
+NANDE_SUMMARY_TOKEN=<separate-knowledge-system-summary-secret>
 ALLOWED_HOSTS=knowledge.example.com,127.0.0.1
 CSRF_TRUSTED_ORIGINS=https://knowledge.example.com
 DATABASE_URL=postgresql://user:password@postgres:5432/knowledge_system
@@ -292,18 +313,40 @@ SESSION_COOKIE_SECURE=True
 CSRF_COOKIE_SECURE=True
 ```
 
+Production mode is the default, including in the Docker image. Generate a
+unique deployment key with Django's `get_random_secret_key()` helper and store it
+in the deployment's secret configuration (never commit it). Replace the
+placeholder above; missing, blank, weak and development-marked signing keys
+abort startup before migrations/HTTP service. Keep the key stable across restarts
+and replica deployments. Use `DEBUG=True` only for intentional local development
+or isolated tests, not on a network-facing deployment.
+
+### NANDE integration
+
+`/healthz/` remains public and only returns the service identity and status.
+`/ecosystem/summary/` contains private notebook activity and requires the
+service-specific `NANDE_SUMMARY_TOKEN`. Configure a dedicated random secret for
+Knowledge System; on Dev Dashboard set `KNOWLEDGE_SYSTEM_SUMMARY_TOKEN` to the
+same value. The consumer sends it in the HTTPS `Authorization: Bearer <token>`
+header. Do not reuse the signing key, embed credentials in URLs or send the
+token to the browser. The summary returns JSON 401 if authentication is missing
+or invalid, JSON 403 if no service token is configured, and the original JSON
+summary on successful authentication. Summary responses are not cacheable.
+Configure both sides together; until then the Dashboard should show this
+summary as unavailable, not anonymous metrics.
+
 Set `SECURE_HSTS_PRELOAD=True` only after the production domain is permanently served over HTTPS and is ready for browser preload submission.
 
-Build and run with Docker:
+Build and run with Docker (the example uses a separately prepared production environment file):
 
 ```bash
 docker build -t knowledge-system .
-docker run --env-file .env -p 8000:8000 knowledge-system
+docker run --env-file .env.production -p 8000:8000 knowledge-system
 ```
 
 ## Running Checks and Tests
 
-Project checks:
+Project checks (using the explicitly local configuration from `.env.example`):
 
 ```bash
 python manage.py check
@@ -318,7 +361,7 @@ python -m ruff check .
 Full relevant test suite:
 
 ```bash
-python manage.py test notes tags links search dashboard accounts
+python manage.py test
 ```
 
 ## Screenshots

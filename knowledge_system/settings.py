@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -30,11 +31,25 @@ def env_bool(name: str, default: bool = False) -> bool:
 
 load_env_file(BASE_DIR / ".env")
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-local-development-key-change-me",
-)
-DEBUG = env_bool("DEBUG", default=True)
+# Local development must be chosen explicitly. Missing production
+# configuration is an error, not permission to serve with a known signing key.
+DEBUG = env_bool("DEBUG", default=False)
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if DEBUG:
+    SECRET_KEY = SECRET_KEY or "django-insecure-local-development-key-change-me"
+elif (
+    len(SECRET_KEY) < 50
+    or len(set(SECRET_KEY.strip())) < 5
+    or SECRET_KEY != SECRET_KEY.strip()
+    or SECRET_KEY.startswith("django-insecure-")
+):
+    raise ImproperlyConfigured(
+        "Production requires a unique, strong SECRET_KEY (at least 50 characters)."
+    )
+
+NANDE_OWNER_USERNAME = os.environ.get("NANDE_OWNER_USERNAME", "").strip()
+NANDE_SUMMARY_TOKEN = os.environ.get("NANDE_SUMMARY_TOKEN", "").strip()
+AUTHENTICATION_BACKENDS = ["accounts.backends.NotebookOwnerBackend"]
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")

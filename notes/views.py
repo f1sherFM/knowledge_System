@@ -1,14 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core import signing
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.generic import DetailView, FormView, ListView
 
-from .forms import NoteForm
+from .forms import NoteEditForm, NoteForm
 from .models import Note
 from .selectors import get_hub_notes, get_note_by_slug, get_recent_notes
-from .services import create_note, update_note
+from .services import NoteEditConflict, create_note, update_note
 from links.selectors import get_note_backlinks, get_note_links, get_unlinked_mentions
 from tags.selectors import get_note_tags
 
@@ -89,24 +90,60 @@ class NoteCreateView(LoginRequiredMixin, FormView):
 
 
 class NoteUpdateView(LoginRequiredMixin, FormView):
-    form_class = NoteForm
+    form_class = NoteEditForm
     template_name = "notes/note_form.html"
+    token_salt = "notes.edit.v1"
 
-    def dispatch(self, request, *args, **kwargs):
-        self.note = get_note_by_slug(slug=self.kwargs["slug"])
-        return super().dispatch(request, *args, **kwargs)
+    @staticmethod
+    def snapshot(note):
+        return {
+            "id": note.pk,
+            "slug": note.slug,
+            "created": note.created_at.isoformat(),
+            "revision": note.updated_at.isoformat(),
+        }
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.note = get_note_by_slug(slug=self.kwargs["slug"])
+        except Note.DoesNotExist as exc:
+            raise Http404 from exc
+        return super().get(request, *args, **kwargs)
 
     def get_initial(self):
+        # Django also calls get_initial when building a bound POST form.
+        # Never populate a missing or stale submitted snapshot with fresh data.
+        if self.request.method != "GET":
+            return {}
         return {
             "title": self.note.title,
             "content": self.note.content,
             "note_type": self.note.note_type,
             "tags_input": ", ".join(get_note_tags(note=self.note).values_list("name", flat=True)),
             "is_pinned": self.note.is_pinned,
+            "edit_token": signing.dumps(self.snapshot(self.note), salt=self.token_salt),
         }
 
     def form_valid(self, form):
-        note = update_note(note=self.note, **form.cleaned_data)
+        token = form.cleaned_data["edit_token"]
+        try:
+            expected = signing.loads(token, salt=self.token_salt)
+            self.note = get_note_by_slug(slug=self.kwargs["slug"])
+            if expected != self.snapshot(self.note):
+                raise NoteEditConflict
+            changes = {
+                name: value for name, value in form.cleaned_data.items() if name != "edit_token"
+            }
+            note = update_note(note=self.note, **changes)
+        except (signing.BadSignature, Note.DoesNotExist, NoteEditConflict):
+            form.add_error(
+                None,
+                "This note changed or was removed after you opened the editor. "
+                "Your draft is below and has not been saved. Copy it before "
+                "reopening the current note in a new editor.",
+            )
+            return self.render_edit_error(form, conflict=True)
+
         messages.success(self.request, "Note updated.")
         detail_url = reverse("notes:detail", kwargs={"slug": note.slug})
 
@@ -117,20 +154,32 @@ class NoteUpdateView(LoginRequiredMixin, FormView):
 
         return HttpResponseRedirect(detail_url)
 
-    def form_invalid(self, form):
+    def render_edit_error(self, form, *, conflict=False):
         if self.request.htmx:
+            # The edit form deliberately swaps its validation/conflict state.
+            # HTMX's default response handling discards 4xx fragments.
             return render(
                 self.request,
                 "notes/partials/note_form_card.html",
                 self.get_context_data(form=form),
-                status=422,
             )
+        return self.render_to_response(
+            self.get_context_data(form=form), status=409 if conflict else 200
+        )
 
-        return super().form_invalid(form)
+    def form_invalid(self, form):
+        if form.has_error("edit_token"):
+            # A hidden field still needs visible error feedback.
+            form.add_error(
+                None,
+                "The edit version is missing or invalid. Copy your draft and reopen the note.",
+            )
+        return self.render_edit_error(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["note"] = self.note
-        context["page_title"] = f"Edit {self.note.title}"
+        note = getattr(self, "note", None)
+        context["note"] = note
+        context["page_title"] = f"Edit {note.title}" if note else "Edit note"
         context["submit_label"] = "Save note"
         return context
