@@ -6,6 +6,6 @@ from .services import ensure_profile_for_user
 
 
 @receiver(post_save, sender=User)
-def create_profile_for_new_user(sender, instance: User, created: bool, **kwargs) -> None:
-    if created:
+def create_profile_for_new_user(sender, instance: User, created: bool, raw: bool, **kwargs) -> None:
+    if created and not raw:
         ensure_profile_for_user(user=instance)

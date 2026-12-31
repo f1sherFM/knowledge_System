@@ -204,9 +204,9 @@ class NoteViewTests(TestCase):
             HTTP_HX_REQUEST="true",
         )
 
-        self.assertEqual(response.status_code, 422)
-        self.assertContains(response, "id=\"note-form-card\"", html=False, status_code=422)
-        self.assertContains(response, "This field is required.", status_code=422)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "id=\"note-form-card\"", html=False)
+        self.assertContains(response, "This field is required.")
 
     def test_htmx_update_returns_redirect_header(self):
         note = create_note(title="Editable Note", content="draft", note_type=Note.NoteType.STANDARD)

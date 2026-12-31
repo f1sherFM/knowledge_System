@@ -69,6 +69,8 @@ def update_note(
     ).update(
         title=title,
         content=content,
+        title_fold=title.casefold(),
+        content_fold=content.casefold(),
         note_type=note_type,
         is_pinned=is_pinned,
         updated_at=next_revision,

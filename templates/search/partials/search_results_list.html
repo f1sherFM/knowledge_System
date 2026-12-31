@@ -1,4 +1,6 @@
-{% if query %}
+{% if form.query.errors %}
+    {% for error in form.query.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+{% elif query %}
     {% if results %}
         <section class="note-list">
             {% for note in results %}
@@ -38,3 +40,5 @@
         <p>This search stays simple and practical for the MVP.</p>
     </section>
 {% endif %}
+
+{% include "includes/pagination.html" with live_search=True %}

@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import IntegrityError, models, router, transaction
+
+from core.search_fields import FoldedTextField, include_folded_fields
 from django.utils.text import slugify
 
 
@@ -11,6 +13,8 @@ class Note(models.Model):
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, editable=False)
     content = models.TextField(blank=True)
+    title_fold = FoldedTextField("title")
+    content_fold = FoldedTextField("content")
     note_type = models.CharField(
         max_length=20,
         choices=NoteType.choices,
@@ -28,22 +32,29 @@ class Note(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
+        include_folded_fields(kwargs, [("title", "title_fold"), ("content", "content_fold")])
+        using = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        rows = type(self).objects.using(using)
         if self.pk:
-            original_slug = type(self).objects.filter(pk=self.pk).values_list("slug", flat=True).first()
-            if original_slug and self.slug != original_slug:
+            original = rows.filter(pk=self.pk).values_list("slug", flat=True).first()
+            if original and self.slug != original:
                 raise ValidationError("Slug is immutable after creation.")
-        elif not self.slug:
-            self.slug = self.generate_unique_slug()
+        if not self._state.adding or self.slug:
+            return super().save(*args, **kwargs)
 
-        super().save(*args, **kwargs)
-
-    def generate_unique_slug(self) -> str:
-        base_slug = slugify(self.title) or "note"
-        slug = base_slug
-        counter = 2
-
-        while type(self).objects.filter(slug=slug).exists():
-            slug = f"{base_slug}-{counter}"
+        base = slugify(self.title) or "note"
+        limit = self._meta.get_field("slug").max_length
+        counter = 1
+        while True:
+            suffix = "" if counter == 1 else f"-{counter}"
+            self.slug = base[:limit - len(suffix)] + suffix
             counter += 1
-
-        return slug
+            if self.slug in {"create", "hubs"} or rows.filter(slug=self.slug).exists():
+                continue
+            try:
+                # The unique constraint, not the pre-check, arbitrates two writers.
+                with transaction.atomic(using=using):
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                if not rows.filter(slug=self.slug).exists():
+                    raise

@@ -12,6 +12,12 @@ class NoteAdmin(admin.ModelAdmin):
     readonly_fields = ("slug", "created_at", "updated_at")
     search_fields = ("title", "content")
 
+    def save_related(self, request, form, formsets, change):
+        from links.services import sync_note_links
+
+        super().save_related(request, form, formsets, change)
+        sync_note_links(note=form.instance)
+
     def has_change_permission(self, request, obj=None):
         # Older/deployed admin forms have no editing snapshot. Never let an
         # unconditional ModelAdmin save overwrite a newer guarded edit.

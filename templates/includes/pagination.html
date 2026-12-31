@@ -1,0 +1,13 @@
+{% if page_obj.has_other_pages %}
+<nav aria-label="Pagination">
+    {% if page_obj.has_previous %}
+        {% querystring page=page_obj.previous_page_number as previous %}
+        <a href="{{ previous }}" {% if live_search %}hx-get="{{ previous }}" hx-target="#search-results" hx-push-url="true"{% endif %}>Previous</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        {% querystring page=page_obj.next_page_number as following %}
+        <a href="{{ following }}" {% if live_search %}hx-get="{{ following }}" hx-target="#search-results" hx-push-url="true"{% endif %}>Next</a>
+    {% endif %}
+</nav>
+{% endif %}

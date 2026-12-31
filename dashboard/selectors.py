@@ -17,6 +17,6 @@ def get_home_overview(*, recent_limit: int = 6, secondary_limit: int = 5) -> dic
         "recently_updated_notes": recently_updated_notes,
         "pinned_notes": pinned_notes,
         "hub_notes": hub_notes,
-        "pinned_count": len(pinned_notes),
-        "hub_count": len(hub_notes),
+        "pinned_count": get_pinned_notes().count(),
+        "hub_count": get_hub_notes().count(),
     }

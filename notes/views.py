@@ -15,6 +15,7 @@ from tags.selectors import get_note_tags
 
 
 class NoteListView(LoginRequiredMixin, ListView):
+    paginate_by = 25
     context_object_name = "notes"
     template_name = "notes/note_list.html"
 
@@ -28,6 +29,7 @@ class NoteListView(LoginRequiredMixin, ListView):
 
 
 class HubNoteListView(LoginRequiredMixin, ListView):
+    paginate_by = 25
     context_object_name = "notes"
     template_name = "notes/hub_note_list.html"
 
@@ -77,7 +79,7 @@ class NoteCreateView(LoginRequiredMixin, FormView):
                 self.request,
                 "notes/partials/note_form_card.html",
                 self.get_context_data(form=form),
-                status=422,
+                # Only this validation partial is swappable, not arbitrary 4xx responses.
             )
 
         return super().form_invalid(form)

@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.paginator import Paginator
 from django.http import Http404
 from django.views.generic import DetailView
 
@@ -19,5 +20,6 @@ class TagDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["notes"] = get_notes_by_tag(tag=self.object)
+        page = Paginator(get_notes_by_tag(tag=self.object), 25).get_page(self.request.GET.get("page"))
+        context.update(notes=page.object_list, page_obj=page)
         return context
