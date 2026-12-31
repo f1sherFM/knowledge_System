@@ -1,6 +1,6 @@
 # Knowledge System 2.0: private notebook workbench
 
-The goal is to make capturing, finding, connecting and revisiting knowledge faster, not to turn the notebook into a second public Knowledge Base. All product copy stays English. The visual framework follows `design-system.md`, with the shared NANDE app strip and amber notebook accent.
+The goal is to make capturing, finding, connecting and revisiting knowledge faster, not to turn the notebook into a second public Knowledge Base. The original Workbench shipped with English product copy; the current branch also supports Russian (see [localization](localization.md)). The visual framework follows `design-system.md`, with the shared NANDE app strip and amber notebook accent.
 
 ## UX audit and implementation
 
