@@ -58,10 +58,10 @@ The core models are `Profile`, `Note`, `Tag` and `NoteLink`. See [Workbench desi
 
 ## Quick start
 
-Use Python 3.14 (the version exercised by CI) and an isolated local database. To try the 2.0 development version:
+Use Python 3.14 (the version exercised by CI) and an isolated local database. To install the 2.0 release:
 
 ```bash
-git clone --branch dev/2.0 https://github.com/f1sherFM/knowledge_System.git
+git clone --branch main https://github.com/f1sherFM/knowledge_System.git
 cd knowledge_System
 python -m venv .venv
 ```
@@ -123,6 +123,26 @@ Existing notes cannot be edited directly in admin. Use **Open guarded note edito
 | [Team Task Manager](https://github.com/f1sherFM/Team_Task_Manager) | Projects, workspaces and task execution | `http://127.0.0.1:8104` |
 
 Configure the four origins in [`.env.example`](.env.example): `DEV_DASHBOARD_URL`, `KNOWLEDGE_SYSTEM_URL`, `KNOWLEDGE_BASE_URL`, `TASK_MANAGER_URL`. Each app has its own authentication; the global navigation is not SSO.
+
+### Running all four apps together locally
+
+The single-app quick start above uses `127.0.0.1`. Browser cookies are scoped by hostname, not port, so four independently authenticated Django apps on `127.0.0.1` with different ports can overwrite one another's session cookies. For a combined synthetic-data preview, use distinct loopback addresses on systems that support them. Set the same four URLs in every app's local configuration; keep each app's own allowed hosts and start it on its assigned address and port:
+
+```dotenv
+DEV_DASHBOARD_URL=http://127.0.0.11:8101
+KNOWLEDGE_SYSTEM_URL=http://127.0.0.12:8102
+KNOWLEDGE_BASE_URL=http://127.0.0.13:8103
+TASK_MANAGER_URL=http://127.0.0.14:8104
+# Knowledge System only:
+ALLOWED_HOSTS=127.0.0.12,127.0.0.1,localhost
+CSRF_TRUSTED_ORIGINS=http://127.0.0.12:8102
+```
+
+```bash
+python manage.py runserver 127.0.0.12:8102
+```
+
+Open `http://127.0.0.12:8102/`. Loopback alias availability can vary on Windows; use distinct locally mapped hostnames as an alternative and adjust the URLs, allowed hosts and listener addresses consistently. These are development-only addresses, not public deployment settings. Authentication remains independent, and each app needs its own local database.
 
 | Endpoint | Contract |
 | --- | --- |
