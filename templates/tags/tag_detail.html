@@ -1,37 +1,9 @@
 {% extends "base.html" %}
-
 {% block title %}#{{ tag.name }} | Knowledge System{% endblock %}
-
 {% block content %}
-<section class="section-header">
-    <div>
-        <p class="eyebrow">Tag</p>
-        <h1>#{{ tag.name }}</h1>
-        <p class="section-copy">Notes tagged with this label.</p>
-    </div>
-    <a class="text-link" href="{% url 'notes:list' %}">Back to notes</a>
-</section>
-
-{% if notes %}
-    <section class="note-list">
-        {% for note in notes %}
-            <article class="note-card">
-                <p class="note-meta">
-                    <span class="note-badge">{{ note.get_note_type_display }}</span>
-                    {% if note.is_pinned %}
-                        <span class="note-badge note-badge-strong">Pinned</span>
-                    {% endif %}
-                </p>
-                <h2><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h2>
-                <p class="note-excerpt">{{ note.content|truncatechars:220|default:"Empty note." }}</p>
-            </article>
-        {% endfor %}
-    </section>
-{% else %}
-    <section class="empty-state">
-        <h2>No notes for this tag yet</h2>
-        <p>The tag exists, but no notes currently reference it.</p>
-    </section>
-{% endif %}
+<section class="section-header"><div><p class="eyebrow">Library / Tag</p><h1>#{{ tag.name }}</h1><p class="section-copy">Explore notes connected by this label.</p></div><a class="secondary-link" href="{% url 'notes:list' %}">All notes</a></section>
+<div class="list-toolbar"><span>{{ page_obj.paginator.count }} note{{ page_obj.paginator.count|pluralize }} · Recently updated</span></div>
+{% if notes %}<section class="note-list" aria-label="Tagged notes">{% for note in notes %}{% include "notes/partials/note_row.html" %}{% endfor %}</section>
+{% else %}<section class="empty-state"><h2>No notes for this tag yet</h2><p>The tag exists, but no notes currently reference it.</p><a class="secondary-link" href="{% url 'notes:list' %}">Browse notes</a></section>{% endif %}
 {% include "includes/pagination.html" %}
 {% endblock %}

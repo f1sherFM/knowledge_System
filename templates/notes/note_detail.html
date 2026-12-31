@@ -1,96 +1,25 @@
 {% extends "base.html" %}
-
 {% block title %}{{ note.title }} | Knowledge System{% endblock %}
-
 {% block content %}
-<section class="section-header {% if is_hub_note %}hub-header{% endif %}">
-    <div>
-        <p class="eyebrow">Note</p>
-        <h1>{{ note.title }}</h1>
-        <p class="note-meta">
-            <span class="note-badge">{{ note.get_note_type_display }}</span>
-            {% if note.is_pinned %}
-                <span class="note-badge note-badge-strong">Pinned</span>
-            {% endif %}
-            <span>Slug: {{ note.slug }}</span>
-        </p>
-    </div>
-    <div class="action-row">
-        <a class="text-link" href="{% url 'notes:list' %}">Back to notes</a>
-        {% if is_hub_note %}
-            <a class="text-link" href="{% url 'notes:hub_list' %}">All hub notes</a>
-        {% endif %}
-        <a class="primary-link" href="{% url 'notes:edit' slug=note.slug %}">Edit note</a>
-    </div>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a class="text-link" href="{% url 'notes:list' %}">Notes</a><span aria-hidden="true">/</span><span aria-current="page">{{ note.title }}</span></nav>
+<section class="section-header reading-heading">
+    <div><p class="note-meta"><span class="note-badge {% if is_hub_note %}note-badge-strong{% endif %}">{% if is_hub_note %}Hub Note{% else %}{{ note.get_note_type_display }}{% endif %}</span>{% if note.is_pinned %}<span class="note-badge note-badge-strong">Pinned</span>{% endif %}</p><h1>{{ note.title }}</h1><p class="note-meta">Updated <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:'M j, Y · H:i' }}</time></p></div>
+    <div class="action-row">{% if is_hub_note %}<a class="secondary-link" href="{% url 'notes:hub_list' %}">All hub notes</a>{% else %}<a class="secondary-link" href="{% url 'notes:list' %}">Back to notes</a>{% endif %}<a class="primary-link" href="{% url 'notes:edit' slug=note.slug %}">Edit note</a></div>
 </section>
-
-{% if is_hub_note %}
-    <section class="hub-banner">
-        <p class="eyebrow">Hub Note</p>
-        <h2>Thematic entry point</h2>
-        <p class="section-copy">This note is meant to organize and connect a broader topic area.</p>
-    </section>
-{% endif %}
-
-<section class="detail-card">
-    <div class="detail-meta-grid">
-        <p><strong>Created:</strong> {{ note.created_at|date:"F j, Y, H:i" }}</p>
-        <p><strong>Updated:</strong> {{ note.updated_at|date:"F j, Y, H:i" }}</p>
-    </div>
-    {% if note.tags.all %}
-        <p class="tag-row">
-            {% for tag in note.tags.all %}
-                <a class="tag-chip" href="{% url 'tags:detail' slug=tag.slug %}">#{{ tag.name }}</a>
-            {% endfor %}
-        </p>
-    {% endif %}
-    <div class="note-body">{{ note.content|linebreaks }}</div>
-</section>
-
-<section class="link-panels">
-    <article class="detail-card">
-        <h2>Links From This Note</h2>
-        {% if outgoing_links %}
-            <ul class="link-list">
-                {% for link in outgoing_links %}
-                    <li>
-                        <a class="text-link" href="{% url 'notes:detail' slug=link.to_note.slug %}">{{ link.to_note.title }}</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="empty-copy">This note does not link to other notes yet.</p>
-        {% endif %}
+<div class="reading-layout">
+    <article class="detail-card reading-card" aria-label="Note content">
+        {% if is_hub_note %}<div class="hub-banner"><span class="note-badge note-badge-strong">Hub Note</span><div><h2>Thematic entry point</h2><p class="empty-copy">Follow the linked notes to explore this topic.</p></div></div>{% endif %}
+        {% if note.tags.all %}<p class="tag-row">{% for tag in note.tags.all %}<a class="tag-chip" href="{% url 'tags:detail' slug=tag.slug %}">#{{ tag.name }}</a>{% endfor %}</p>{% endif %}
+        {% if note.content %}<div class="note-body">{% for segment in body_segments %}{% if segment.slug %}<a class="wiki-link" href="{% url 'notes:detail' slug=segment.slug %}">{{ segment.text }}</a>{% else %}{{ segment.text }}{% endif %}{% endfor %}</div>{% else %}<p class="empty-copy">This note is empty. <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Add your thoughts</a>.</p>{% endif %}
+        <footer class="reading-footer"><span>Created <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:'M j, Y · H:i' }}</time></span><a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Revise content →</a></footer>
     </article>
-
-    <article class="detail-card">
-        <h2>Backlinks</h2>
-        {% if backlinks %}
-            <ul class="link-list">
-                {% for link in backlinks %}
-                    <li>
-                        <a class="text-link" href="{% url 'notes:detail' slug=link.from_note.slug %}">{{ link.from_note.title }}</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="empty-copy">No other notes link here yet.</p>
-        {% endif %}
-    </article>
-
-    <article class="detail-card">
-        <h2>Possible Unlinked Mentions</h2>
-        {% if unlinked_mentions %}
-            <ul class="link-list">
-                {% for mentioned_note in unlinked_mentions %}
-                    <li>
-                        <a class="text-link" href="{% url 'notes:detail' slug=mentioned_note.slug %}">{{ mentioned_note.title }}</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="empty-copy">No likely unlinked mentions found.</p>
-        {% endif %}
-    </article>
-</section>
+    <aside class="link-panels" aria-label="Connected knowledge">
+        <section class="detail-card"><div class="section-header"><h2>Links From This Note</h2><span class="note-badge">{{ outgoing_links|length }}</span></div>
+            {% if outgoing_links %}<ul class="link-list">{% for link in outgoing_links %}<li><a href="{% url 'notes:detail' slug=link.to_note.slug %}">{{ link.to_note.title }}</a></li>{% endfor %}</ul>{% else %}<p class="empty-copy">This note does not link to other notes yet. Use <code>[[Note Title]]</code> in the editor.</p>{% endif %}</section>
+        <section class="detail-card"><div class="section-header"><h2>Backlinks</h2><span class="note-badge">{{ backlinks|length }}</span></div>
+            {% if backlinks %}<ul class="link-list">{% for link in backlinks %}<li><a href="{% url 'notes:detail' slug=link.from_note.slug %}">{{ link.from_note.title }}</a></li>{% endfor %}</ul>{% else %}<p class="empty-copy">No other notes link here yet.</p>{% endif %}</section>
+        <section class="detail-card"><div class="section-header"><h2>Possible Unlinked Mentions</h2><span class="note-badge">{{ unlinked_mentions|length }}</span></div>
+            {% if unlinked_mentions %}<ul class="link-list">{% for mentioned_note in unlinked_mentions %}<li><a href="{% url 'notes:detail' slug=mentioned_note.slug %}">{{ mentioned_note.title }}</a></li>{% endfor %}</ul>{% else %}<p class="empty-copy">No likely unlinked mentions found.</p>{% endif %}</section>
+    </aside>
+</div>
 {% endblock %}

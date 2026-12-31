@@ -10,7 +10,9 @@ from .forms import NoteEditForm, NoteForm
 from .models import Note
 from .selectors import get_hub_notes, get_note_by_slug, get_recent_notes
 from .services import NoteEditConflict, create_note, update_note
-from links.selectors import get_note_backlinks, get_note_links, get_unlinked_mentions
+from links.selectors import (
+    get_note_backlinks, get_note_links, get_unlinked_mentions, get_wikilink_segments,
+)
 from tags.selectors import get_note_tags
 
 
@@ -50,7 +52,10 @@ class NoteDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["outgoing_links"] = get_note_links(note=self.object)
+        context["outgoing_links"] = list(get_note_links(note=self.object))
+        context["body_segments"] = get_wikilink_segments(
+            content=self.object.content, links=context["outgoing_links"]
+        )
         context["backlinks"] = get_note_backlinks(note=self.object)
         context["unlinked_mentions"] = get_unlinked_mentions(note=self.object)
         context["is_hub_note"] = self.object.note_type == Note.NoteType.HUB
@@ -60,6 +65,12 @@ class NoteDetailView(LoginRequiredMixin, DetailView):
 class NoteCreateView(LoginRequiredMixin, FormView):
     form_class = NoteForm
     template_name = "notes/note_form.html"
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("type") == Note.NoteType.HUB:
+            initial["note_type"] = Note.NoteType.HUB
+        return initial
 
     def form_valid(self, form):
         note = create_note(**form.cleaned_data)

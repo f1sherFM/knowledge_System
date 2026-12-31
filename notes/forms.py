@@ -6,14 +6,14 @@ from .models import Note
 
 
 class NoteForm(forms.Form):
-    title = forms.CharField(max_length=255)
-    content = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 14}))
-    note_type = forms.ChoiceField(choices=Note.NoteType.choices)
+    title = forms.CharField(max_length=255, widget=forms.TextInput(attrs={"placeholder": "Give this thought a title"}))
+    content = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 16, "placeholder": "Start writing…"}))
+    note_type = forms.ChoiceField(choices=Note.NoteType.choices, help_text="Standard for a thought; Hub for a collection of related ideas.")
     tags_input = forms.CharField(
         required=False,
         help_text="Comma-separated tags, for example: django, pkm, architecture",
     )
-    is_pinned = forms.BooleanField(required=False)
+    is_pinned = forms.BooleanField(label="Pin to working set", required=False)
 
 
     def clean_tags_input(self):

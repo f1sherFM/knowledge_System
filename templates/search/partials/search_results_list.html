@@ -1,44 +1,7 @@
-{% if form.query.errors %}
-    {% for error in form.query.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+{% if form.query.errors %}{% for error in form.query.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
 {% elif query %}
-    {% if results %}
-        <section class="note-list">
-            {% for note in results %}
-                <article class="note-card">
-                    <div class="note-card-header">
-                        <div>
-                            <p class="note-meta">
-                                <span class="note-badge">{{ note.get_note_type_display }}</span>
-                                {% if note.is_pinned %}
-                                    <span class="note-badge note-badge-strong">Pinned</span>
-                                {% endif %}
-                            </p>
-                            <h2><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h2>
-                        </div>
-                        <a class="text-link" href="{% url 'notes:edit' slug=note.slug %}">Edit</a>
-                    </div>
-                    <p class="note-excerpt">{{ note.content|truncatechars:220|default:"Empty note." }}</p>
-                    {% if note.tags.all %}
-                        <p class="tag-row">
-                            {% for tag in note.tags.all %}
-                                <a class="tag-chip" href="{% url 'tags:detail' slug=tag.slug %}">#{{ tag.name }}</a>
-                            {% endfor %}
-                        </p>
-                    {% endif %}
-                </article>
-            {% endfor %}
-        </section>
-    {% else %}
-        <section class="empty-state">
-            <h2>No notes matched your search.</h2>
-            <p>Try a title keyword, a phrase from the note body, or a tag name.</p>
-        </section>
-    {% endif %}
-{% else %}
-    <section class="empty-state">
-        <h2>Enter a search term to find notes by title, content, or tags.</h2>
-        <p>This search stays simple and practical for the MVP.</p>
-    </section>
-{% endif %}
-
+    <p class="list-toolbar" role="status">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} for “{{ query }}” · Recently updated</p>
+    {% if results %}<section class="note-list" aria-label="Search results">{% for note in results %}{% include "notes/partials/note_row.html" %}{% endfor %}</section>
+    {% else %}<section class="empty-state"><h2>No notes matched your search.</h2><p>Try a title keyword, a phrase from the note body, or a tag name.</p><a class="secondary-link" href="{% url 'notes:list' %}">Browse all notes</a></section>{% endif %}
+{% else %}<section class="empty-state"><h2>Enter a search term to find notes by title, content, or tags.</h2><p>Follow an idea, find a quotation, or return to an earlier capture.</p><a class="secondary-link" href="{% url 'notes:list' %}">Browse all notes</a></section>{% endif %}
 {% include "includes/pagination.html" with live_search=True %}
