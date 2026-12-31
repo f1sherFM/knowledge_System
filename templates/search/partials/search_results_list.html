@@ -1,7 +1,8 @@
+{% load i18n %}
 {% if form.query.errors %}{% for error in form.query.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
 {% elif query %}
-    <p class="list-toolbar" role="status">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} for “{{ query }}” · Recently updated</p>
-    {% if results %}<section class="note-list" aria-label="Search results">{% for note in results %}{% include "notes/partials/note_row.html" %}{% endfor %}</section>
-    {% else %}<section class="empty-state"><h2>No notes matched your search.</h2><p>Try a title keyword, a phrase from the note body, or a tag name.</p><a class="secondary-link" href="{% url 'notes:list' %}">Browse all notes</a></section>{% endif %}
-{% else %}<section class="empty-state"><h2>Enter a search term to find notes by title, content, or tags.</h2><p>Follow an idea, find a quotation, or return to an earlier capture.</p><a class="secondary-link" href="{% url 'notes:list' %}">Browse all notes</a></section>{% endif %}
+    <p class="list-toolbar" role="status">{% blocktranslate count count=page_obj.paginator.count %}{{ count }} result for “{{ query }}” · Recently updated{% plural %}{{ count }} results for “{{ query }}” · Recently updated{% endblocktranslate %}</p>
+    {% if results %}<section class="note-list" aria-label="{% translate "Search results" %}">{% for note in results %}{% include "notes/partials/note_row.html" %}{% endfor %}</section>
+    {% else %}<section class="empty-state"><h2>{% translate "No notes matched your search." %}</h2><p>{% translate "Try a title keyword, a phrase from the note body, or a tag name." %}</p><a class="secondary-link" href="{% url 'notes:list' %}">{% translate "Browse all notes" %}</a></section>{% endif %}
+{% else %}<section class="empty-state"><h2>{% translate "Enter a search term to find notes by title, content, or tags." %}</h2><p>{% translate "Follow an idea, find a quotation, or return to an earlier capture." %}</p><a class="secondary-link" href="{% url 'notes:list' %}">{% translate "Browse all notes" %}</a></section>{% endif %}
 {% include "includes/pagination.html" with live_search=True %}

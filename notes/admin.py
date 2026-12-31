@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 
 from .models import Note
 
@@ -28,9 +29,10 @@ class NoteAdmin(admin.ModelAdmin):
         fields = super().get_readonly_fields(request, obj)
         return (*fields, "guarded_editor") if obj is not None else fields
 
-    @admin.display(description="Edit note")
+    @admin.display(description=_("Edit note"))
     def guarded_editor(self, obj):
         return format_html(
-            '<a href="{}">Open guarded note editor</a>',
+            '<a href="{}">{}</a>',
             reverse("notes:edit", kwargs={"slug": obj.slug}),
+            _("Open guarded note editor"),
         )

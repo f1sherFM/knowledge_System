@@ -2,6 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseForbidden
 from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
 from django.views.generic import DetailView, View
 
 from .forms import KnowledgeAuthenticationForm
@@ -14,8 +15,8 @@ class SignupView(View):
 
     def dispatch(self, request, *args, **kwargs):
         return HttpResponseForbidden(
-            "Public registration is disabled. Ask the notebook operator "
-            "to provision the owner account."
+            _("Public registration is disabled. Ask the notebook operator "
+              "to provision the owner account.")
         )
 
 

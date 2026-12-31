@@ -5,7 +5,10 @@
         const count = document.querySelector('[data-content-count]');
         if (!input || !count) return;
         const words = input.value.trim().split(/\s+/u).filter(Boolean).length;
-        count.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+        const locale = count.dataset.language || 'en';
+        const plural = new Intl.PluralRules(locale).select(words);
+        const unit = {one: count.dataset.wordOne, few: count.dataset.wordFew, many: count.dataset.wordMany, other: count.dataset.wordMany}[plural];
+        count.textContent = `${new Intl.NumberFormat(locale).format(words)} ${unit}`;
         count.hidden = false;
     };
     const initializeEditor = () => {

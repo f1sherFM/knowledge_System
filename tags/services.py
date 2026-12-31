@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
 from django.db import transaction
 from django.utils.text import slugify
 
@@ -23,10 +24,10 @@ def normalize_tag_names(*, raw_tags: str | Iterable[str]) -> list[str]:
             continue
 
         if len(normalized_name) > 80:
-            raise ValidationError("Each tag must be 80 characters or fewer.")
+            raise ValidationError(_("Each tag must be 80 characters or fewer."))
         key = slugify(normalized_name, allow_unicode=True)
         if not key or len(key) > 80:
-            raise ValidationError("Each tag must form a nonempty label of at most 80 letters, numbers, hyphens or underscores.")
+            raise ValidationError(_("Each tag must form a nonempty label of at most 80 letters, numbers, hyphens or underscores."))
         names_by_slug.setdefault(normalized_name.casefold(), normalized_name)
 
     return list(names_by_slug.values())

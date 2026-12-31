@@ -1,17 +1,18 @@
+{% load i18n %}
 <section class="editor-workspace" id="note-form-card">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a class="text-link" href="{% url 'notes:list' %}">Notes</a><span aria-hidden="true">/</span><span aria-current="page">{% if note %}Edit{% else %}Capture{% endif %}</span></nav>
-    <div class="section-header editor-heading"><div><p class="eyebrow">{% if note %}Refine your thinking{% else %}Quick capture{% endif %}</p><h1>{{ page_title }}</h1><p class="section-copy">Write the thought first; organize connections as you go.</p></div></div>
+    <nav class="breadcrumb" aria-label="{% translate "Breadcrumb" %}"><a class="text-link" href="{% url 'notes:list' %}">{% translate "Notes" %}</a><span aria-hidden="true">/</span><span aria-current="page">{% if note %}{% translate "Edit" %}{% else %}{% translate "Capture" %}{% endif %}</span></nav>
+    <div class="section-header editor-heading"><div><p class="eyebrow">{% if note %}{% translate "Refine your thinking" %}{% else %}{% translate "Quick capture" %}{% endif %}</p><h1>{{ page_title }}</h1><p class="section-copy">{% translate "Write the thought first; organize connections as you go." %}</p></div></div>
     <form method="post" class="stack-form" hx-post="{{ request.path }}" hx-target="#note-form-card" hx-swap="outerHTML" hx-disabled-elt="find button[type='submit']">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="form-errors" role="alert" tabindex="-1">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
         {% for field in form.hidden_fields %}{{ field }}{% endfor %}
         <div class="editor-grid">
-            <div class="form-card writing-panel">{% include "notes/partials/note_field.html" with field=form.title %}{% include "notes/partials/note_field.html" with field=form.content %}<div class="editor-status"><span>Plain text · Wiki links supported</span><span data-content-count hidden></span></div></div>
-            <aside class="editor-context" aria-label="Note organization">
-                <section class="form-card editor-properties"><p class="eyebrow">Organization</p><h2>Note properties</h2>{% include "notes/partials/note_field.html" with field=form.note_type %}{% include "notes/partials/note_field.html" with field=form.tags_input %}{% include "notes/partials/note_field.html" with field=form.is_pinned %}</section>
-                <section class="detail-card editor-help"><h2>Connect an idea</h2><p>Use <code>[[Existing note title]]</code> anywhere in the content. The notebook keeps the connection to the selected note, even if its title changes.</p><p>Hub notes are topic maps. Pin a note to keep it in your working set.</p></section>
+            <div class="form-card writing-panel">{% include "notes/partials/note_field.html" with field=form.title %}{% include "notes/partials/note_field.html" with field=form.content %}<div class="editor-status"><span>{% translate "Plain text · Wiki links supported" %}</span><span data-content-count data-language="{{ request.LANGUAGE_CODE }}" data-word-one="{% translate 'word' %}" data-word-few="{% translate 'word (few)' %}" data-word-many="{% translate 'words' %}" hidden></span></div></div>
+            <aside class="editor-context" aria-label="{% translate "Note organization" %}">
+                <section class="form-card editor-properties"><p class="eyebrow">{% translate "Organization" %}</p><h2>{% translate "Note properties" %}</h2>{% include "notes/partials/note_field.html" with field=form.note_type %}{% include "notes/partials/note_field.html" with field=form.tags_input %}{% include "notes/partials/note_field.html" with field=form.is_pinned %}</section>
+                <section class="detail-card editor-help"><h2>{% translate "Connect an idea" %}</h2><p>{% blocktranslate %}Use <code>[[Existing note title]]</code> anywhere in the content. The notebook keeps the connection to the selected note, even if its title changes.{% endblocktranslate %}</p><p>{% translate "Hub notes are topic maps. Pin a note to keep it in your working set." %}</p></section>
             </aside>
         </div>
-        <div class="action-row editor-actions"><a class="secondary-link" href="{% if note %}{% url 'notes:detail' slug=note.slug %}{% else %}{% url 'notes:list' %}{% endif %}">Cancel</a><button type="submit" class="primary-button">{{ submit_label }}</button></div>
+        <div class="action-row editor-actions"><a class="secondary-link" href="{% if note %}{% url 'notes:detail' slug=note.slug %}{% else %}{% url 'notes:list' %}{% endif %}">{% translate "Cancel" %}</a><button type="submit" class="primary-button">{{ submit_label }}</button></div>
     </form>
 </section>

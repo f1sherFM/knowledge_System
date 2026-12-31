@@ -32,6 +32,13 @@ class NoteBrowserTests(StaticLiveServerTestCase):
             create_note(title="Building reliable search", content="Keep retrieval bounded, predictable, and accessible.", tags_input="backend, django")
             create_note(title="Testing integration boundaries", content="Verify configured URLs, owner permissions and no leaked payloads.", tags_input="backend, security")
             create_note(title="Notes on product decisions", content="Capture a thought while it is fresh; connect it later.", is_pinned=True)
+        if self._testMethodName == "test_bilingual_language_navigation_and_editor":
+            from notes.models import Note
+            self.locale_target = create_note(title="Django ORM", content="Original content.", tags_input="architecture")
+            self.locale_hub = create_note(
+                title="Backend map", content="[[Django ORM]]", note_type=Note.NoteType.HUB,
+                is_pinned=True, tags_input="architecture",
+            )
         from playwright.sync_api import sync_playwright
         self.pw = sync_playwright().start()
         self.addCleanup(self.pw.stop)
@@ -39,10 +46,10 @@ class NoteBrowserTests(StaticLiveServerTestCase):
         self.addCleanup(self.browser.close)
 
     def visit_as_owner(self, js=True):
-        context = self.browser.new_context(java_script_enabled=js)
+        context = self.browser.new_context(java_script_enabled=js, locale="en-US")
         self.addCleanup(context.close)
         page = context.new_page()
-        page.goto(self.live_server_url + reverse("accounts:login"))
+        page.goto(self.live_server_url + reverse("accounts:login") + "?lang=en")
         page.get_by_label("Username").fill("test-owner")
         page.get_by_label("Password").fill("browser-fixture")
         page.get_by_role("button", name="Login").click()
@@ -153,3 +160,73 @@ class NoteBrowserTests(StaticLiveServerTestCase):
         page.get_by_role("button", name="Create note").click()
         page.wait_for_url("**" + reverse("notes:detail", args=["quick-thought"]))
         expect(page.get_by_role("heading", name="Quick thought")).to_be_visible()
+
+    def test_bilingual_language_navigation_and_editor(self):
+        from pathlib import Path
+        from playwright.sync_api import expect
+
+        page = self.visit_as_owner()
+        paths = {
+            "home": reverse("dashboard:home"),
+            "notes": reverse("notes:list"),
+            "hubs": reverse("notes:hub_list"),
+            "detail": reverse("notes:detail", args=[self.locale_hub.slug]),
+            "editor": reverse("notes:edit", args=[self.locale_hub.slug]),
+            "search": reverse("search:results") + "?query=architecture",
+            "tag": reverse("tags:detail", args=["architecture"]),
+            "profile": reverse("accounts:profile"),
+        }
+        headings = {
+            "en": ("Your knowledge workspace", "Your notes", "Thematic entry points", "Backend map", "Edit Backend map", "Find notes", "#architecture", "test-owner"),
+            "ru": ("Ваше пространство знаний", "Ваши заметки", "Тематические узлы", "Backend map", "Редактировать: Backend map", "Найти заметки", "#architecture", "test-owner"),
+        }
+        screenshot_dir = os.environ.get("KS_I18N_SCREENSHOTS")
+        if screenshot_dir:
+            Path(screenshot_dir).mkdir(parents=True, exist_ok=True)
+        for language, button in (("ru", "Русский"), ("en", "English")):
+            page.goto(self.live_server_url + paths["search"] + ("&lang=en" if language == "ru" else "&lang=ru"))
+            page.get_by_role("button", name=button, exact=True).click()
+            expect(page.locator("html")).to_have_attribute("lang", language)
+            self.assertIn("query=architecture", page.url)
+            self.assertNotIn("lang=", urlparse(page.url).query)
+            for width in (320, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                for (label, path), expected in zip(paths.items(), headings[language]):
+                    with self.subTest(language=language, width=width, page=label):
+                        page.goto(self.live_server_url + path)
+                        expect(page.locator("html")).to_have_attribute("lang", language)
+                        expect(page.get_by_role("heading", name=expected, exact=True)).to_be_visible()
+                        expect(page.locator(".ecosystem-switcher a[aria-current=page]")).to_have_count(1)
+                        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        if screenshot_dir and label in ("home", "editor"):
+                            page.screenshot(path=str(Path(screenshot_dir) / f"ks-{language}-{label}-{width}.png"), full_page=True)
+        page.goto(self.live_server_url + reverse("notes:create") + "?lang=ru")
+        content = page.get_by_label("Содержимое", exact=True)
+        for words, expected in (("один", "1 слово"), ("один два", "2 слова"), ("один два три четыре пять", "5 слов")):
+            content.fill(words)
+            expect(page.locator("[data-content-count]")).to_have_text(expected)
+        page.get_by_label("Заголовок", exact=True).fill("   ")
+        page.get_by_role("button", name="Создать заметку", exact=True).click()
+        expect(page.get_by_role("alert")).to_contain_text("Обязательное поле")
+        expect(content).to_have_value("один два три четыре пять")
+        page.get_by_label("Заголовок", exact=True).fill("Быстрая запись")
+        page.get_by_role("button", name="Создать заметку", exact=True).click()
+        expect(page.get_by_role("heading", name="Быстрая запись")).to_be_visible()
+        expect(page.get_by_role("status")).to_contain_text("Заметка создана.")
+
+        # A separate native/no-JS browser can switch language before login.
+        context = self.browser.new_context(java_script_enabled=False, locale="en-US")
+        self.addCleanup(context.close)
+        native = context.new_page()
+        native.goto(self.live_server_url + reverse("accounts:login"))
+        native.get_by_role("button", name="Русский", exact=True).click()
+        expect(native.locator("html")).to_have_attribute("lang", "ru")
+        native.get_by_label("Имя пользователя").fill("test-owner")
+        native.get_by_label("Пароль").fill("browser-fixture")
+        native.get_by_role("button", name="Войти", exact=True).click()
+        native.wait_for_url("**" + reverse("accounts:profile"))
+        native.goto(self.live_server_url + reverse("notes:create"))
+        native.get_by_label("Заголовок").fill("Native note")
+        native.get_by_role("button", name="Создать заметку", exact=True).click()
+        expect(native.get_by_role("heading", name="Native note")).to_be_visible()
+        expect(native.locator("html")).to_have_attribute("lang", "ru")

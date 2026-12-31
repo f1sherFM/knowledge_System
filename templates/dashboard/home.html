@@ -1,38 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Home | Knowledge System{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Home | Knowledge System" %}{% endblock %}
 {% block content %}
 <section class="workspace-intro">
     <div class="section-header">
-        <div><p class="eyebrow">Overview / Your notebook</p><h1>Your knowledge workspace</h1><p class="section-copy">Pick up a thought, capture something new, or follow a connection.</p></div>
-        <a class="primary-link" href="{% url 'notes:create' %}">＋ Capture note</a>
+        <div><p class="eyebrow">{% translate "Overview / Your notebook" %}</p><h1>{% translate "Your knowledge workspace" %}</h1><p class="section-copy">{% translate "Pick up a thought, capture something new, or follow a connection." %}</p></div>
+        <a class="primary-link" href="{% url 'notes:create' %}">{% translate "＋ Capture note" %}</a>
     </div>
-    <form class="workspace-search" action="{% url 'search:results' %}" method="get" role="search" aria-label="Search notebook">
-        <label for="workspace-query">Find anything in your notebook</label>
-        <div class="search-controls"><input id="workspace-query" type="search" name="query" maxlength="200" placeholder="Search titles, content, or tags…" /><button type="submit" class="primary-button">Search</button></div>
+    <form class="workspace-search" action="{% url 'search:results' %}" method="get" role="search" aria-label="{% translate "Search notebook" %}">
+        <label for="workspace-query">{% translate "Find anything in your notebook" %}</label>
+        <div class="search-controls"><input id="workspace-query" type="search" name="query" maxlength="200" placeholder="{% translate "Search titles, content, or tags…" %}" /><button type="submit" class="primary-button">{% translate "Search" %}</button></div>
     </form>
-    <div class="overview-metrics" aria-label="Notebook at a glance">
-        <a href="{% url 'notes:list' %}"><span>Notes</span><strong>{{ note_count }}</strong><small>Browse library →</small></a>
-        <a href="{% url 'notes:hub_list' %}"><span>Hubs</span><strong>{{ hub_count }}</strong><small>Explore topics →</small></a>
-        <a href="#working-set"><span>Pinned notes</span><strong>{{ pinned_count }}</strong><small>Working set →</small></a>
+    <div class="overview-metrics" aria-label="{% translate "Notebook at a glance" %}">
+        <a href="{% url 'notes:list' %}"><span>{% translate "Notes" %}</span><strong>{{ note_count }}</strong><small>{% translate "Browse library →" %}</small></a>
+        <a href="{% url 'notes:hub_list' %}"><span>{% translate "Hubs" %}</span><strong>{{ hub_count }}</strong><small>{% translate "Explore topics →" %}</small></a>
+        <a href="#working-set"><span>{% translate "Pinned notes" %}</span><strong>{{ pinned_count }}</strong><small>{% translate "Working set →" %}</small></a>
     </div>
 </section>
 <div class="overview-grid">
     <section class="overview-section">
-        <div class="section-header list-heading"><div><p class="eyebrow">Recently updated</p><h2>Notes you touched most recently</h2></div><a class="text-link" href="{% url 'notes:list' %}">All notes →</a></div>
+        <div class="section-header list-heading"><div><p class="eyebrow">{% translate "Recently updated" %}</p><h2>{% translate "Notes you touched most recently" %}</h2></div><a class="text-link" href="{% url 'notes:list' %}">{% translate "All notes →" %}</a></div>
         {% if recently_updated_notes %}<div class="note-list">{% for note in recently_updated_notes %}{% include "notes/partials/note_row.html" %}{% endfor %}</div>
-        {% else %}<div class="empty-state"><h2>Start your notebook</h2><p>Capture a thought or create a hub for a topic you want to explore.</p><a class="primary-link" href="{% url 'notes:create' %}">Create your first note</a></div>{% endif %}
+        {% else %}<div class="empty-state"><h2>{% translate "Start your notebook" %}</h2><p>{% translate "Capture a thought or create a hub for a topic you want to explore." %}</p><a class="primary-link" href="{% url 'notes:create' %}">{% translate "Create your first note" %}</a></div>{% endif %}
     </section>
-    <aside class="overview-stack" aria-label="Notebook shortcuts">
+    <aside class="overview-stack" aria-label="{% translate "Notebook shortcuts" %}">
         <section class="detail-card" id="working-set">
-            <div class="section-header"><div><p class="eyebrow">Pinned notes</p><h2>Working set</h2></div><span class="note-badge">{{ pinned_count }}</span></div>
-            {% if pinned_notes %}<ul class="link-list compact-list">{% for note in pinned_notes %}<li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></li>{% endfor %}</ul>{% else %}<p class="empty-copy">Pin a note from its editor to keep it close.</p>{% endif %}
+            <div class="section-header"><div><p class="eyebrow">{% translate "Pinned notes" %}</p><h2>{% translate "Working set" %}</h2></div><span class="note-badge">{{ pinned_count }}</span></div>
+            {% if pinned_notes %}<ul class="link-list compact-list">{% for note in pinned_notes %}<li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></li>{% endfor %}</ul>{% else %}<p class="empty-copy">{% translate "Pin a note from its editor to keep it close." %}</p>{% endif %}
         </section>
         <section class="detail-card">
-            <div class="section-header"><div><p class="eyebrow">Hub notes</p><h2>Thematic entry points</h2></div><span class="note-badge">{{ hub_count }}</span></div>
-            {% if hub_notes %}<ul class="link-list compact-list">{% for note in hub_notes %}<li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></li>{% endfor %}</ul><a class="text-link card-footer-link" href="{% url 'notes:hub_list' %}">All hubs →</a>{% else %}<p class="empty-copy">Create a hub to group related ideas. <a href="{% url 'notes:create' %}?type=hub">Start a hub</a>.</p>{% endif %}
+            <div class="section-header"><div><p class="eyebrow">{% translate "Hub notes" %}</p><h2>{% translate "Thematic entry points" %}</h2></div><span class="note-badge">{{ hub_count }}</span></div>
+            {% if hub_notes %}<ul class="link-list compact-list">{% for note in hub_notes %}<li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></li>{% endfor %}</ul><a class="text-link card-footer-link" href="{% url 'notes:hub_list' %}">{% translate "All hubs →" %}</a>{% else %}<p class="empty-copy">{% translate "Create a hub to group related ideas." %} <a href="{% url 'notes:create' %}?type=hub">{% translate "Start a hub" %}</a>.</p>{% endif %}
         </section>
-        <section class="detail-card"><p class="eyebrow">Capture history</p><h2>Newest captures</h2>
-            {% if recent_notes %}<ul class="link-list capture-list compact-list">{% for note in recent_notes %}<li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a><time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:'M j' }}</time></li>{% endfor %}</ul>{% else %}<p class="empty-copy">New notes will appear here.</p>{% endif %}
+        <section class="detail-card"><p class="eyebrow">{% translate "Capture history" %}</p><h2>{% translate "Newest captures" %}</h2>
+            {% if recent_notes %}<ul class="link-list capture-list compact-list">{% for note in recent_notes %}<li><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a><time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:'SHORT_DATE_FORMAT' }}</time></li>{% endfor %}</ul>{% else %}<p class="empty-copy">{% translate "New notes will appear here." %}</p>{% endif %}
         </section>
     </aside>
 </div>

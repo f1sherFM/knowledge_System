@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from tags.services import normalize_tag_names
 
@@ -6,14 +7,15 @@ from .models import Note
 
 
 class NoteForm(forms.Form):
-    title = forms.CharField(max_length=255, widget=forms.TextInput(attrs={"placeholder": "Give this thought a title"}))
-    content = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 16, "placeholder": "Start writing…"}))
-    note_type = forms.ChoiceField(choices=Note.NoteType.choices, help_text="Standard for a thought; Hub for a collection of related ideas.")
+    title = forms.CharField(label=_("Title"), max_length=255, widget=forms.TextInput(attrs={"placeholder": _("Give this thought a title")}))
+    content = forms.CharField(label=_("Content"), required=False, widget=forms.Textarea(attrs={"rows": 16, "placeholder": _("Start writing…")}))
+    note_type = forms.ChoiceField(label=_("Note type"), choices=[(Note.NoteType.STANDARD, _("Standard")), (Note.NoteType.HUB, _("Hub"))], help_text=_("Standard for a thought; Hub for a collection of related ideas."))
     tags_input = forms.CharField(
+        label=_("Tags input"),
         required=False,
-        help_text="Comma-separated tags, for example: django, pkm, architecture",
+        help_text=_("Comma-separated tags, for example: django, pkm, architecture"),
     )
-    is_pinned = forms.BooleanField(label="Pin to working set", required=False)
+    is_pinned = forms.BooleanField(label=_("Pin to working set"), required=False)
 
 
     def clean_tags_input(self):
@@ -24,10 +26,10 @@ class NoteForm(forms.Form):
 
 class NoteEditForm(NoteForm):
     edit_token = forms.CharField(
-        label="Edit version",
+        label=_("Edit version"),
         widget=forms.HiddenInput,
         max_length=2048,
         error_messages={
-            "required": "This edit has no saved version. Copy your draft and reopen the note.",
+            "required": _("This edit has no saved version. Copy your draft and reopen the note."),
         },
     )

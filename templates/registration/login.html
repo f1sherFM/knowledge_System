@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Login | Knowledge System{% endblock %}
+{% block title %}{% translate "Login | Knowledge System" %}{% endblock %}
 
 {% block content %}
 <section class="form-card auth-card">
-    <p class="eyebrow">Accounts</p>
-    <h1>Login</h1>
-    <p class="section-copy">Sign in to your private knowledge workspace.</p>
+    <p class="eyebrow">{% translate "Accounts" %}</p>
+    <h1>{% translate "Login" %}</h1>
+    <p class="section-copy">{% translate "Sign in to your private knowledge workspace." %}</p>
 
     <form method="post" class="stack-form">
         {% csrf_token %}
@@ -29,7 +30,7 @@
         {% endfor %}
 
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <button type="submit" class="primary-button">Login</button>
+        <button type="submit" class="primary-button">{% translate "Login" %}</button>
     </form>
 </section>
 {% endblock %}

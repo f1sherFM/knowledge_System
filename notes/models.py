@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
 from django.db import IntegrityError, models, router, transaction
 
 from core.search_fields import FoldedTextField, include_folded_fields
@@ -38,7 +39,7 @@ class Note(models.Model):
         if self.pk:
             original = rows.filter(pk=self.pk).values_list("slug", flat=True).first()
             if original and self.slug != original:
-                raise ValidationError("Slug is immutable after creation.")
+                raise ValidationError(_("Slug is immutable after creation."))
         if not self._state.adding or self.slug:
             return super().save(*args, **kwargs)
 

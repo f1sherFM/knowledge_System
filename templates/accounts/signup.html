@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Sign Up | Knowledge System{% endblock %}
+{% block title %}{% translate "Sign Up | Knowledge System" %}{% endblock %}
 
 {% block content %}
 <section class="form-card">
-    <p class="eyebrow">Accounts</p>
-    <h1>Create an account</h1>
-    <p class="section-copy">A lightweight account is enough for personal note ownership and navigation.</p>
+    <p class="eyebrow">{% translate "Accounts" %}</p>
+    <h1>{% translate "Create an account" %}</h1>
+    <p class="section-copy">{% translate "A lightweight account is enough for personal note ownership and navigation." %}</p>
 
     <form method="post" class="stack-form">
         {% csrf_token %}
@@ -31,7 +32,7 @@
             </div>
         {% endfor %}
 
-        <button type="submit" class="primary-button">Create account</button>
+        <button type="submit" class="primary-button">{% translate "Create account" %}</button>
     </form>
 </section>
 {% endblock %}
