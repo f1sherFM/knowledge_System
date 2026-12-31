@@ -1,0 +1,7 @@
+{% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% translate "Something went wrong" %} | {% translate "Knowledge System" %}</title></head>
+<body><main id="main-content"><h1>{% translate "Something went wrong" %}</h1><p>{% translate "The notebook could not complete this request. Try again later." %}</p><a href="{% url 'dashboard:home' %}">{% translate "Return to notebook" %}</a></main></body>
+</html>

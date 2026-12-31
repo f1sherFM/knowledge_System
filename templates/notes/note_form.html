@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}{{ page_title }} | Knowledge System{% endblock %}
+{% block title %}{{ page_title }} | {% translate "Knowledge System" %}{% endblock %}
 
 {% block content %}
 {% include "notes/partials/note_form_card.html" %}

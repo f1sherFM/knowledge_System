@@ -1,0 +1,816 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: NANDE Knowledge System 2.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: templates/accounts/profile_detail.html:25
+#, python-format
+msgid "%(username)s avatar"
+msgstr "Аватар пользователя %(username)s"
+
+#: templates/accounts/signup.html:10
+msgid "A lightweight account is enough for personal note ownership and navigation."
+msgstr "Простой учётной записи достаточно для управления личными заметками."
+
+#: templates/403.html:3 templates/403.html:5
+msgid "Access denied"
+msgstr "Доступ запрещён"
+
+#: templates/accounts/profile_detail.html:12 templates/base.html:39
+msgid "Account"
+msgstr "Учётная запись"
+
+#: templates/accounts/signup.html:8 templates/registration/login.html:8
+msgid "Accounts"
+msgstr "Учётные записи"
+
+#: templates/notes/note_detail.html:14
+msgid "Add your thoughts"
+msgstr "Добавьте свои мысли"
+
+#: templates/base.html:25
+msgid "Admin"
+msgstr "Администрирование"
+
+#: templates/notes/note_detail.html:8
+msgid "All hub notes"
+msgstr "Все тематические заметки"
+
+#: templates/dashboard/home.html:33
+msgid "All hubs →"
+msgstr "Все узлы →"
+
+#: templates/notes/hub_note_list.html:5 templates/tags/tag_detail.html:5
+msgid "All notes"
+msgstr "Все заметки"
+
+#: templates/dashboard/home.html:22
+msgid "All notes →"
+msgstr "Все заметки →"
+
+#: templates/accounts/profile_detail.html:24
+msgid "Avatar"
+msgstr "Аватар"
+
+#: templates/notes/note_detail.html:8 templates/search/search_results.html:5
+msgid "Back to notes"
+msgstr "К заметкам"
+
+#: templates/notes/note_detail.html:20
+msgid "Backlinks"
+msgstr "Обратные ссылки"
+
+#: core/context_processors.py:11
+msgid "Base"
+msgstr "База"
+
+#: templates/accounts/profile_detail.html:18
+msgid "Bio"
+msgstr "О себе"
+
+#: templates/notes/note_detail.html:5 templates/notes/partials/note_form_card.html:3
+msgid "Breadcrumb"
+msgstr "Навигационная цепочка"
+
+#: templates/search/partials/search_results_list.html:6
+#: templates/search/partials/search_results_list.html:7
+msgid "Browse all notes"
+msgstr "Просмотреть все заметки"
+
+#: templates/notes/note_list.html:5
+msgid "Browse every capture, from the newest thought to the first."
+msgstr "Просматривайте все записи, от самых свежих до первых мыслей."
+
+#: templates/dashboard/home.html:15
+msgid "Browse library →"
+msgstr "Открыть библиотеку →"
+
+#: templates/tags/tag_detail.html:8
+msgid "Browse notes"
+msgstr "Просмотреть заметки"
+
+#: templates/notes/partials/note_form_card.html:16
+msgid "Cancel"
+msgstr "Отмена"
+
+#: templates/notes/partials/note_form_card.html:3
+msgid "Capture"
+msgstr "Записать"
+
+#: templates/dashboard/home.html:24
+msgid "Capture a thought or create a hub for a topic you want to explore."
+msgstr "Запишите мысль или создайте тематический узел для изучения интересующей темы."
+
+#: templates/notes/note_list.html:8
+msgid "Capture first note"
+msgstr "Записать первую мысль"
+
+#: templates/dashboard/home.html:35
+msgid "Capture history"
+msgstr "История записей"
+
+#: templates/base.html:47
+msgid "Capture. Connect. Revisit."
+msgstr "Записывайте. Связывайте. Возвращайтесь."
+
+#: templates/search/search_results.html:9
+msgid "Clear search"
+msgstr "Очистить поиск"
+
+#: notes/forms.py:16
+msgid "Comma-separated tags, for example: django, pkm, architecture"
+msgstr "Теги через запятую, например: django, pkm, архитектура"
+
+#: templates/notes/partials/note_form_card.html:13
+msgid "Connect an idea"
+msgstr "Свяжите идею"
+
+#: templates/notes/note_detail.html:17
+msgid "Connected knowledge"
+msgstr "Связанные знания"
+
+#: notes/forms.py:11
+msgid "Content"
+msgstr "Содержимое"
+
+#: notes/views.py:101
+msgid "Create Note"
+msgstr "Создать заметку"
+
+#: templates/notes/hub_note_list.html:8
+msgid "Create a hub"
+msgstr "Создать тематический узел"
+
+#: templates/dashboard/home.html:33
+msgid "Create a hub to group related ideas."
+msgstr "Создайте тематический узел, чтобы объединить связанные идеи."
+
+#: templates/notes/hub_note_list.html:8
+msgid ""
+"Create a note with the <strong>Hub</strong> type to build thematic entry points for your knowledge"
+" base."
+msgstr ""
+"Создайте заметку типа <strong>Тематическая</strong>, чтобы организовать связанные темы в базе "
+"знаний."
+
+#: templates/accounts/signup.html:35
+msgid "Create account"
+msgstr "Создать учётную запись"
+
+#: templates/accounts/signup.html:9
+msgid "Create an account"
+msgstr "Создать учётную запись"
+
+#: templates/notes/hub_note_list.html:5
+msgid "Create hub"
+msgstr "Создать узел"
+
+#: notes/views.py:102 templates/notes/note_list.html:5
+msgid "Create note"
+msgstr "Создать заметку"
+
+#: templates/dashboard/home.html:24
+msgid "Create your first note"
+msgstr "Создать первую заметку"
+
+#: templates/notes/note_detail.html:15
+msgid "Created"
+msgstr "Создано"
+
+#: tags/services.py:27
+msgid "Each tag must be 80 characters or fewer."
+msgstr "Длина каждого тега не должна превышать 80 символов."
+
+#: tags/services.py:30
+msgid "Each tag must form a nonempty label of at most 80 letters, numbers, hyphens or underscores."
+msgstr ""
+"Каждый тег должен образовывать непустую метку из не более чем 80 букв, цифр, дефисов или символов "
+"подчёркивания."
+
+#: templates/notes/partials/note_form_card.html:3 templates/notes/partials/note_row.html:8
+msgid "Edit"
+msgstr "Редактировать"
+
+#: notes/views.py:197 templates/notes/partials/note_row.html:8
+#, python-format
+msgid "Edit %(title)s"
+msgstr "Редактировать: %(title)s"
+
+#: notes/admin.py:32 notes/views.py:197 templates/notes/note_detail.html:8
+msgid "Edit note"
+msgstr "Редактировать заметку"
+
+#: notes/forms.py:29
+msgid "Edit version"
+msgstr "Версия редактирования"
+
+#: templates/accounts/profile_detail.html:14
+msgid "Email:"
+msgstr "Электронная почта:"
+
+#: templates/notes/partials/note_row.html:10
+msgid "Empty note."
+msgstr "Пустая заметка."
+
+#: templates/search/partials/search_results_list.html:7
+msgid "Enter a search term to find notes by title, content, or tags."
+msgstr "Введите запрос для поиска по заголовкам, содержимому или тегам."
+
+#: templates/tags/tag_detail.html:5
+msgid "Explore notes connected by this label."
+msgstr "Просмотрите заметки, объединённые этим тегом."
+
+#: templates/dashboard/home.html:16
+msgid "Explore topics →"
+msgstr "Исследовать темы →"
+
+#: templates/dashboard/home.html:11
+msgid "Find anything in your notebook"
+msgstr "Найдите всё, что есть в блокноте"
+
+#: templates/search/search_results.html:5
+msgid "Find notes"
+msgstr "Найти заметки"
+
+#: templates/search/partials/search_results_list.html:7
+msgid "Follow an idea, find a quotation, or return to an earlier capture."
+msgstr "Проследите идею, найдите цитату или вернитесь к предыдущей записи."
+
+#: templates/notes/note_detail.html:12
+msgid "Follow the linked notes to explore this topic."
+msgstr "Переходите по связанным заметкам, чтобы изучить эту тему."
+
+#: notes/forms.py:10
+msgid "Give this thought a title"
+msgstr "Дайте мысли заголовок"
+
+#: core/context_processors.py:9
+msgid "Home"
+msgstr "Главная"
+
+#: templates/dashboard/home.html:3
+msgid "Home | Knowledge System"
+msgstr "Главная | Система знаний"
+
+#: notes/forms.py:12 templates/notes/note_detail.html:7 templates/notes/partials/note_row.html:5
+msgid "Hub"
+msgstr "Тематическая"
+
+#: templates/notes/note_detail.html:12 templates/notes/note_detail.html:7
+msgid "Hub Note"
+msgstr "Тематическая заметка"
+
+#: templates/notes/hub_note_list.html:3
+msgid "Hub Notes | Knowledge System"
+msgstr "Тематические заметки | Система знаний"
+
+#: templates/dashboard/home.html:32 templates/notes/hub_note_list.html:7
+msgid "Hub notes"
+msgstr "Тематические заметки"
+
+#: templates/notes/partials/note_form_card.html:13
+msgid "Hub notes are topic maps. Pin a note to keep it in your working set."
+msgstr ""
+"Тематические заметки служат картами тем. Закрепите заметку, чтобы добавить её в рабочую подборку."
+
+#: templates/base.html:37 templates/dashboard/home.html:16
+msgid "Hubs"
+msgstr "Тематические узлы"
+
+#: templates/notes/note_list.html:5
+#, python-format
+msgid "Hubs (%(count)s)"
+msgstr "Тематические узлы (%(count)s)"
+
+#: templates/includes/ecosystem_switcher.html:8
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#: templates/400.html:3 templates/400.html:5
+msgid "Invalid request"
+msgstr "Неверный запрос"
+
+#: templates/accounts/profile_detail.html:15
+msgid "Joined:"
+msgstr "Дата регистрации:"
+
+#: core/context_processors.py:10
+msgid "Knowledge"
+msgstr "Знания"
+
+#: templates/400.html:3 templates/403.html:3 templates/404.html:3 templates/500.html:5
+#: templates/base.html:20 templates/base.html:31 templates/base.html:51 templates/base.html:8
+#: templates/notes/note_detail.html:3 templates/notes/note_form.html:4
+#: templates/tags/tag_detail.html:3
+msgid "Knowledge System"
+msgstr "Система знаний"
+
+#: templates/notes/note_list.html:5
+msgid "Library / All notes"
+msgstr "Библиотека / Все заметки"
+
+#: templates/notes/hub_note_list.html:5
+msgid "Library / Hub notes"
+msgstr "Библиотека / Тематические заметки"
+
+#: templates/tags/tag_detail.html:5
+msgid "Library / Tag"
+msgstr "Библиотека / Тег"
+
+#: templates/notes/note_detail.html:18
+msgid "Links From This Note"
+msgstr "Ссылки из этой заметки"
+
+#: templates/base.html:51 templates/registration/login.html:33 templates/registration/login.html:9
+msgid "Login"
+msgstr "Войти"
+
+#: templates/registration/login.html:4
+msgid "Login | Knowledge System"
+msgstr "Вход | Система знаний"
+
+#: templates/base.html:44
+msgid "Logout"
+msgstr "Выйти"
+
+#: templates/includes/ecosystem_switcher.html:2
+msgid "NANDE ecosystem apps"
+msgstr "Приложения экосистемы NANDE"
+
+#: templates/base.html:33
+msgid "New note"
+msgstr "Новая заметка"
+
+#: templates/dashboard/home.html:36
+msgid "New notes will appear here."
+msgstr "Здесь появятся новые заметки."
+
+#: templates/dashboard/home.html:35
+msgid "Newest captures"
+msgstr "Последние записи"
+
+#: templates/includes/pagination.html:11
+msgid "Next"
+msgstr "Далее"
+
+#: templates/accounts/profile_detail.html:19
+msgid "No bio yet."
+msgstr "Информация о себе пока не добавлена."
+
+#: templates/notes/hub_note_list.html:8
+msgid "No hub notes yet"
+msgstr "Тематических заметок пока нет"
+
+#: templates/notes/note_detail.html:23
+msgid "No likely unlinked mentions found."
+msgstr "Возможные упоминания без ссылки не найдены."
+
+#: templates/tags/tag_detail.html:8
+msgid "No notes for this tag yet"
+msgstr "Заметок с этим тегом пока нет"
+
+#: templates/search/partials/search_results_list.html:6
+msgid "No notes matched your search."
+msgstr "По вашему запросу ничего не найдено."
+
+#: templates/notes/note_list.html:8
+msgid "No notes yet"
+msgstr "Заметок пока нет"
+
+#: templates/notes/note_detail.html:21
+msgid "No other notes link here yet."
+msgstr "Другие заметки пока не ссылаются на эту."
+
+#: templates/accounts/profile_detail.html:14
+msgid "Not set"
+msgstr "Не указано"
+
+#: templates/notes/note_detail.html:11
+msgid "Note content"
+msgstr "Содержимое заметки"
+
+#: notes/views.py:78
+msgid "Note created."
+msgstr "Заметка создана."
+
+#: templates/notes/note_list.html:7
+msgid "Note library"
+msgstr "Библиотека заметок"
+
+#: templates/notes/partials/note_form_card.html:11
+msgid "Note organization"
+msgstr "Организация заметки"
+
+#: templates/notes/partials/note_form_card.html:12
+msgid "Note properties"
+msgstr "Свойства заметки"
+
+#: templates/search/search_results.html:7
+msgid "Note search"
+msgstr "Поиск заметок"
+
+#: notes/forms.py:12
+msgid "Note type"
+msgstr "Тип заметки"
+
+#: notes/views.py:161
+msgid "Note updated."
+msgstr "Заметка обновлена."
+
+#: templates/dashboard/home.html:14
+msgid "Notebook at a glance"
+msgstr "Блокнот в цифрах"
+
+#: templates/dashboard/home.html:26
+msgid "Notebook shortcuts"
+msgstr "Быстрые переходы по блокноту"
+
+#: templates/base.html:36 templates/dashboard/home.html:15 templates/notes/note_detail.html:5
+#: templates/notes/partials/note_form_card.html:3
+msgid "Notes"
+msgstr "Заметки"
+
+#: templates/dashboard/home.html:22
+msgid "Notes you touched most recently"
+msgstr "Заметки, с которыми вы недавно работали"
+
+#: templates/notes/note_list.html:3
+msgid "Notes | Knowledge System"
+msgstr "Заметки | Система знаний"
+
+#: notes/admin.py:37
+msgid "Open guarded note editor"
+msgstr "Открыть защищённый редактор заметки"
+
+#: templates/notes/partials/note_form_card.html:12
+msgid "Organization"
+msgstr "Организация"
+
+#: templates/base.html:35
+msgid "Overview"
+msgstr "Обзор"
+
+#: templates/dashboard/home.html:7
+msgid "Overview / Your notebook"
+msgstr "Обзор / Ваш блокнот"
+
+#: templates/base.html:24
+msgid "Owner workspace"
+msgstr "Пространство владельца"
+
+#: templates/includes/pagination.html:8
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+#: templates/404.html:3 templates/404.html:5
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+#: templates/includes/pagination.html:3
+msgid "Pagination"
+msgstr "Постраничная навигация"
+
+#: accounts/forms.py:12
+msgid "Password"
+msgstr "Пароль"
+
+#: templates/base.html:21
+msgid "Personal notebook"
+msgstr "Личный блокнот"
+
+#: templates/dashboard/home.html:7
+msgid "Pick up a thought, capture something new, or follow a connection."
+msgstr "Вернитесь к идее, запишите новую мысль или проследите связь."
+
+#: templates/dashboard/home.html:29
+msgid "Pin a note from its editor to keep it close."
+msgstr "Закрепите заметку в редакторе, чтобы она всегда была под рукой."
+
+#: notes/forms.py:18
+msgid "Pin to working set"
+msgstr "Закрепить в рабочей подборке"
+
+#: templates/notes/note_detail.html:7 templates/notes/partials/note_row.html:5
+msgid "Pinned"
+msgstr "Закреплена"
+
+#: templates/dashboard/home.html:17 templates/dashboard/home.html:28
+msgid "Pinned notes"
+msgstr "Закреплённые заметки"
+
+#: templates/notes/partials/note_form_card.html:10
+msgid "Plain text · Wiki links supported"
+msgstr "Простой текст · Поддержка вики-ссылок"
+
+#: templates/notes/note_detail.html:22
+msgid "Possible Unlinked Mentions"
+msgstr "Возможные упоминания без ссылки"
+
+#: templates/includes/pagination.html:6
+msgid "Previous"
+msgstr "Назад"
+
+#: templates/accounts/profile_detail.html:8 templates/base.html:40
+msgid "Profile"
+msgstr "Профиль"
+
+#: templates/accounts/profile_detail.html:4
+msgid "Profile | Knowledge System"
+msgstr "Профиль | Система знаний"
+
+#: accounts/views.py:18
+msgid "Public registration is disabled. Ask the notebook operator to provision the owner account."
+msgstr ""
+"Открытая регистрация отключена. Попросите администратора блокнота создать учётную запись "
+"владельца."
+
+#: templates/notes/partials/note_form_card.html:4
+msgid "Quick capture"
+msgstr "Быстрая запись"
+
+#: templates/dashboard/home.html:22
+msgid "Recently updated"
+msgstr "Недавно обновлены"
+
+#: templates/notes/partials/note_form_card.html:4
+msgid "Refine your thinking"
+msgstr "Уточните свои мысли"
+
+#: templates/search/search_results.html:5
+msgid "Retrieval / Search"
+msgstr "Библиотека / Поиск"
+
+#: templates/400.html:5 templates/403.html:5 templates/404.html:5 templates/500.html:6
+msgid "Return to notebook"
+msgstr "Вернуться к блокноту"
+
+#: templates/notes/note_detail.html:15
+msgid "Revise content →"
+msgstr "Уточнить содержимое →"
+
+#: notes/views.py:198
+msgid "Save note"
+msgstr "Сохранить заметку"
+
+#: search/forms.py:8 templates/base.html:38 templates/dashboard/home.html:12
+#: templates/search/search_results.html:8
+msgid "Search"
+msgstr "Поиск"
+
+#: templates/search/search_results.html:5
+msgid "Search across note titles, note content, and tags."
+msgstr "Ищите по заголовкам, содержимому заметок и тегам."
+
+#: templates/notes/hub_note_list.html:6 templates/notes/note_list.html:6
+msgid "Search library →"
+msgstr "Поиск по библиотеке →"
+
+#: templates/dashboard/home.html:10
+msgid "Search notebook"
+msgstr "Поиск по блокноту"
+
+#: templates/search/partials/search_results_list.html:5
+msgid "Search results"
+msgstr "Результаты поиска"
+
+#: search/forms.py:12
+msgid "Search titles, content, or tags"
+msgstr "Поиск по заголовкам, содержимому и тегам"
+
+#: templates/dashboard/home.html:12
+msgid "Search titles, content, or tags…"
+msgstr "Поиск по заголовкам, содержимому и тегам…"
+
+#: templates/search/search_results.html:3
+msgid "Search | Knowledge System"
+msgstr "Поиск | Система знаний"
+
+#: templates/search/search_results.html:9
+msgid "Searching…"
+msgstr "Идёт поиск…"
+
+#: templates/accounts/signup.html:4
+msgid "Sign Up | Knowledge System"
+msgstr "Регистрация | Система знаний"
+
+#: templates/registration/login.html:10
+msgid "Sign in to your private knowledge workspace."
+msgstr "Войдите в личное пространство знаний."
+
+#: templates/base.html:15
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+#: notes/models.py:42 tags/models.py:25
+msgid "Slug is immutable after creation."
+msgstr "Адресный идентификатор нельзя изменить после создания."
+
+#: templates/500.html:5 templates/500.html:6
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+#: notes/forms.py:12 templates/notes/note_detail.html:7 templates/notes/partials/note_row.html:5
+msgid "Standard"
+msgstr "Обычная"
+
+#: notes/forms.py:12
+msgid "Standard for a thought; Hub for a collection of related ideas."
+msgstr "Обычная — для отдельной мысли; тематическая — для объединения связанных идей."
+
+#: templates/dashboard/home.html:33
+msgid "Start a hub"
+msgstr "Создать узел"
+
+#: templates/notes/hub_note_list.html:5
+msgid "Start from a topic and branch into connected notes."
+msgstr "Начните с темы и перейдите к связанным заметкам."
+
+#: templates/notes/note_list.html:8
+msgid "Start with a standard note or create a hub note for a topic overview."
+msgstr "Начните с обычной заметки или создайте тематический узел для обзора темы."
+
+#: notes/forms.py:11
+msgid "Start writing…"
+msgstr "Начните писать…"
+
+#: templates/dashboard/home.html:24
+msgid "Start your notebook"
+msgstr "Начните свой блокнот"
+
+#: templates/tags/tag_detail.html:7
+msgid "Tagged notes"
+msgstr "Заметки с тегом"
+
+#: notes/forms.py:14
+msgid "Tags input"
+msgstr "Теги"
+
+#: core/context_processors.py:12
+msgid "Tasks"
+msgstr "Задачи"
+
+#: templates/404.html:5
+msgid "The address may have changed, or this page no longer exists."
+msgstr "Возможно, адрес изменился или страница больше не существует."
+
+#: notes/views.py:189
+msgid "The edit version is missing or invalid. Copy your draft and reopen the note."
+msgstr ""
+"Версия редактирования отсутствует или недействительна. Скопируйте черновик и откройте заметку "
+"заново."
+
+#: templates/500.html:6
+msgid "The notebook could not complete this request. Try again later."
+msgstr "Не удалось выполнить запрос. Попробуйте позже."
+
+#: templates/tags/tag_detail.html:8
+msgid "The tag exists, but no notes currently reference it."
+msgstr "Тег существует, но пока не используется в заметках."
+
+#: templates/notes/note_detail.html:12
+msgid "Thematic entry point"
+msgstr "Тематический узел"
+
+#: templates/dashboard/home.html:32 templates/notes/hub_note_list.html:5
+msgid "Thematic entry points"
+msgstr "Тематические узлы"
+
+#: notes/forms.py:33
+msgid "This edit has no saved version. Copy your draft and reopen the note."
+msgstr "У этого изменения нет сохранённой версии. Скопируйте черновик и откройте заметку заново."
+
+#: notes/views.py:155
+msgid ""
+"This note changed or was removed after you opened the editor. Your draft is below and has not been"
+" saved. Copy it before reopening the current note in a new editor."
+msgstr ""
+"Заметка изменилась или была удалена после открытия редактора. Ваш черновик ниже, он не сохранён. "
+"Скопируйте его прежде, чем открыть текущую заметку в новом редакторе."
+
+#: templates/notes/note_detail.html:19
+msgid "This note does not link to other notes yet. Use <code>[[Note Title]]</code> in the editor."
+msgstr ""
+"Эта заметка пока не содержит ссылок на другие заметки. В редакторе используйте <code>[[Название "
+"заметки]]</code>."
+
+#: templates/notes/note_detail.html:14
+msgid "This note is empty."
+msgstr "Эта заметка пуста."
+
+#: notes/forms.py:10
+msgid "Title"
+msgstr "Заголовок"
+
+#: templates/search/partials/search_results_list.html:6
+msgid "Try a title keyword, a phrase from the note body, or a tag name."
+msgstr "Попробуйте слово из заголовка, фразу из содержимого заметки или название тега."
+
+#: core/nande_i18n.py:154
+msgid "Unsupported language."
+msgstr "Неподдерживаемый язык."
+
+#: templates/notes/note_detail.html:7 templates/notes/partials/note_row.html:13
+msgid "Updated"
+msgstr "Обновлено"
+
+#: templates/notes/partials/note_form_card.html:13
+msgid ""
+"Use <code>[[Existing note title]]</code> anywhere in the content. The notebook keeps the "
+"connection to the selected note, even if its title changes."
+msgstr ""
+"Вставьте <code>[[Название существующей заметки]]</code> в любом месте текста. Блокнот сохраняет "
+"связь с выбранной заметкой, даже если изменится её заголовок."
+
+#: accounts/forms.py:8
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: templates/accounts/profile_detail.html:13
+msgid "Username:"
+msgstr "Имя пользователя:"
+
+#: templates/400.html:5
+msgid "We could not process this request. Return to the notebook and try again."
+msgstr "Не удалось обработать запрос. Вернитесь к блокноту и попробуйте снова."
+
+#: templates/dashboard/home.html:28
+msgid "Working set"
+msgstr "Рабочая подборка"
+
+#: templates/dashboard/home.html:17
+msgid "Working set →"
+msgstr "Рабочая подборка →"
+
+#: templates/base.html:34
+msgid "Workspace"
+msgstr "Рабочее пространство"
+
+#: templates/notes/partials/note_form_card.html:4
+msgid "Write the thought first; organize connections as you go."
+msgstr "Сначала запишите мысль, затем упорядочивайте связи."
+
+#: templates/403.html:5
+msgid "You do not have permission to view this page."
+msgstr "У вас нет разрешения на просмотр этой страницы."
+
+#: templates/dashboard/home.html:7
+msgid "Your knowledge workspace"
+msgstr "Ваше пространство знаний"
+
+#: templates/notes/note_list.html:5
+msgid "Your notes"
+msgstr "Ваши заметки"
+
+#: templates/notes/partials/note_form_card.html:10
+msgid "word"
+msgstr "слово"
+
+#: templates/notes/partials/note_form_card.html:10
+msgid "word (few)"
+msgstr "слова"
+
+#: templates/notes/partials/note_form_card.html:10
+msgid "words"
+msgstr "слов"
+
+#: templates/dashboard/home.html:8
+msgid "＋ Capture note"
+msgstr "＋ Записать мысль"
+
+#: templates/notes/hub_note_list.html:6
+#, python-format
+msgid "%(count)s hub · A–Z"
+msgid_plural "%(count)s hubs · A–Z"
+msgstr[0] "%(count)s тематический узел · По алфавиту"
+msgstr[1] "%(count)s тематических узла · По алфавиту"
+msgstr[2] "%(count)s тематических узлов · По алфавиту"
+
+#: templates/notes/note_list.html:6
+#, python-format
+msgid "%(count)s note · Newest first"
+msgid_plural "%(count)s notes · Newest first"
+msgstr[0] "%(count)s заметка · Сначала новые"
+msgstr[1] "%(count)s заметки · Сначала новые"
+msgstr[2] "%(count)s заметок · Сначала новые"
+
+#: templates/tags/tag_detail.html:6
+#, python-format
+msgid "%(count)s note · Recently updated"
+msgid_plural "%(count)s notes · Recently updated"
+msgstr[0] "%(count)s заметка · Недавно обновлённые"
+msgstr[1] "%(count)s заметки · Недавно обновлённые"
+msgstr[2] "%(count)s заметок · Недавно обновлённые"
+
+#: templates/search/partials/search_results_list.html:4
+#, python-format
+msgid "%(count)s result for “%(query)s” · Recently updated"
+msgid_plural "%(count)s results for “%(query)s” · Recently updated"
+msgstr[0] "%(count)s результат по запросу «%(query)s» · Недавно обновлённые"
+msgstr[1] "%(count)s результата по запросу «%(query)s» · Недавно обновлённые"
+msgstr[2] "%(count)s результатов по запросу «%(query)s» · Недавно обновлённые"

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Access denied" %} | {% translate "Knowledge System" %}{% endblock %}
+{% block content %}
+<section class="empty-state"><h1>{% translate "Access denied" %}</h1><p>{% translate "You do not have permission to view this page." %}</p><a class="primary-link" href="{% url 'dashboard:home' %}">{% translate "Return to notebook" %}</a></section>
+{% endblock %}

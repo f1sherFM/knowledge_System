@@ -4,8 +4,10 @@ from django.conf.urls.static import static
 from django.urls import include, path
 
 from core.views import ecosystem_summary, healthz
+from core.nande_i18n import set_nande_language
 
 urlpatterns = [
+    path("i18n/language/", set_nande_language, name="nande-set-language"),
     path("healthz/", healthz, name="healthz"),
     path("ecosystem/summary/", ecosystem_summary, name="ecosystem-summary"),
     path("", include("dashboard.urls")),

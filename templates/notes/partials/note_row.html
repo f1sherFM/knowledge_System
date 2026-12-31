@@ -1,0 +1,15 @@
+{% load i18n %}
+<article class="note-card {% if note.note_type == 'hub' %}hub-card{% endif %}">
+    <div class="note-card-header">
+        <div>
+            <p class="note-meta"><span class="note-badge {% if note.note_type == 'hub' %}note-badge-strong{% endif %}">{% if note.note_type == "hub" %}{% translate "Hub" %}{% else %}{% translate "Standard" %}{% endif %}</span>{% if note.is_pinned %}<span class="note-badge note-badge-strong">{% translate "Pinned" %}</span>{% endif %}</p>
+            <h2><a href="{% url 'notes:detail' slug=note.slug %}">{{ note.title }}</a></h2>
+        </div>
+        <a class="row-edit text-link" href="{% url 'notes:edit' slug=note.slug %}" aria-label="{% blocktranslate with title=note.title %}Edit {{ title }}{% endblocktranslate %}">{% translate "Edit" %}</a>
+    </div>
+    <p class="note-excerpt">{{ note.content|truncatechars:180|default:_("Empty note.") }}</p>
+    <div class="note-row-footer">
+        {% if note.tags.all %}<p class="tag-row">{% for tag in note.tags.all %}<a class="tag-chip" href="{% url 'tags:detail' slug=tag.slug %}">#{{ tag.name }}</a>{% endfor %}</p>{% endif %}
+        <p class="note-meta">{% translate "Updated" %} <time datetime="{{ note.updated_at|date:'c' }}">{{ note.updated_at|date:"DATETIME_FORMAT" }}</time></p>
+    </div>
+</article>

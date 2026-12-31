@@ -1,27 +1,28 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Profile | Knowledge System{% endblock %}
+{% block title %}{% translate "Profile | Knowledge System" %}{% endblock %}
 
 {% block content %}
 <section class="form-card">
-    <p class="eyebrow">Profile</p>
+    <p class="eyebrow">{% translate "Profile" %}</p>
     <h1>{{ profile.user.username }}</h1>
     <div class="profile-grid">
         <div>
-            <h2>Account</h2>
-            <p><strong>Username:</strong> {{ profile.user.username }}</p>
-            <p><strong>Email:</strong> {{ profile.user.email|default:"Not set" }}</p>
-            <p><strong>Joined:</strong> {{ profile.created_at|date:"F j, Y" }}</p>
+            <h2>{% translate "Account" %}</h2>
+            <p><strong>{% translate "Username:" %}</strong> {{ profile.user.username }}</p>
+            <p><strong>{% translate "Email:" %}</strong> {{ profile.user.email|default:_("Not set") }}</p>
+            <p><strong>{% translate "Joined:" %}</strong> {{ profile.created_at|date:"DATE_FORMAT" }}</p>
         </div>
         <div>
-            <h2>Bio</h2>
-            <p>{{ profile.bio|default:"No bio yet." }}</p>
+            <h2>{% translate "Bio" %}</h2>
+            <p>{{ profile.bio|default:_("No bio yet.") }}</p>
         </div>
     </div>
     {% if profile.avatar %}
         <div class="avatar-block">
-            <h2>Avatar</h2>
-            <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }} avatar" class="profile-avatar">
+            <h2>{% translate "Avatar" %}</h2>
+            <img src="{{ profile.avatar.url }}" alt="{% blocktranslate with username=profile.user.username %}{{ username }} avatar{% endblocktranslate %}" class="profile-avatar">
         </div>
     {% endif %}
 </section>

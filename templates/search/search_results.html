@@ -1,37 +1,13 @@
 {% extends "base.html" %}
-
-{% block title %}Search | Knowledge System{% endblock %}
-
+{% load i18n %}
+{% block title %}{% translate "Search | Knowledge System" %}{% endblock %}
 {% block content %}
-<section class="section-header">
-    <div>
-        <p class="eyebrow">Search</p>
-        <h1>Find notes</h1>
-        <p class="section-copy">Search across note titles, note content, and tags.</p>
-    </div>
-    <a class="text-link" href="{% url 'notes:list' %}">Back to notes</a>
-</section>
-
-<section class="form-card">
-    <form
-        method="get"
-        class="stack-form"
-        hx-get="{% url 'search:results' %}"
-        hx-target="#search-results"
-        hx-trigger="submit, input changed delay:300ms from:#id_query"
-        hx-sync="this:replace"
-        hx-swap="innerHTML"
-        hx-push-url="true"
-    >
-        <div class="field-group">
-            <label for="{{ form.query.id_for_label }}">{{ form.query.label }}</label>
-            {{ form.query }}
-        </div>
-        <button type="submit" class="primary-button">Search</button>
+<section class="section-header"><div><p class="eyebrow">{% translate "Retrieval / Search" %}</p><h1>{% translate "Find notes" %}</h1><p class="section-copy">{% translate "Search across note titles, note content, and tags." %}</p></div><a class="secondary-link" href="{% url 'notes:list' %}">{% translate "Back to notes" %}</a></section>
+<section class="form-card search-panel">
+    <form method="get" class="stack-form" role="search" aria-label="{% translate "Note search" %}" hx-get="{% url 'search:results' %}" hx-target="#search-results" hx-trigger="submit, input changed delay:300ms from:#id_query" hx-sync="this:replace" hx-swap="innerHTML" hx-push-url="true" hx-indicator="#search-loading">
+        <div class="field-group"><label for="{{ form.query.id_for_label }}">{{ form.query.label }}</label><div class="search-controls">{{ form.query }}<button type="submit" class="primary-button">{% translate "Search" %}</button></div></div>
+        <div class="search-assist"><a class="text-link" href="{% url 'search:results' %}">{% translate "Clear search" %}</a><span id="search-loading" class="htmx-indicator" role="status">{% translate "Searching…" %}</span></div>
     </form>
 </section>
-
-<div id="search-results">
-    {% include "search/partials/search_results_list.html" %}
-</div>
+<div id="search-results">{% include "search/partials/search_results_list.html" %}</div>
 {% endblock %}

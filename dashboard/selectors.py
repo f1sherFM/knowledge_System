@@ -13,6 +13,7 @@ def get_home_overview(*, recent_limit: int = 6, secondary_limit: int = 5) -> dic
     hub_notes = list(get_hub_notes()[:secondary_limit])
 
     return {
+        "note_count": get_recent_notes().count(),
         "recent_notes": recent_notes,
         "recently_updated_notes": recently_updated_notes,
         "pinned_notes": pinned_notes,

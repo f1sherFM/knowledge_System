@@ -1,421 +1,207 @@
-# Knowledge System
+# Knowledge System · NANDE 2.0
 
-Knowledge System is a backend-first personal knowledge management project inspired by Obsidian-like workflows.
+**A private, connected notebook for ideas worth revisiting.**
 
-It is not trying to be a full Obsidian clone. The goal of the MVP is a focused, server-rendered knowledge tool for capturing notes, linking ideas, revisiting knowledge, and navigating topics through hubs and relationships between notes.
+[English](README.md) · [Русский](README.ru.md) · [Quick start](#quick-start) · [Documentation](#documentation)
 
-The project is designed to be:
+Knowledge System is the personal knowledge workspace in the NANDE ecosystem. Inspired by linked-note tools, it focuses on one workflow: **capture → connect → revisit**. Write down an idea, link it to related notes, organize a topic into a hub, and find the knowledge again when you need it.
 
-- useful as a real personal tool
-- strong as a Django/backend portfolio project
-- clean enough to extend later without overengineering the MVP
+Unlike [Knowledge Base](https://github.com/f1sherFM/knowledge_base), which is the ecosystem's publishing and reference product, Knowledge System is a **single-owner, private notebook**. It is not a public wiki, a team collaboration tool, or a full Obsidian clone.
 
-## Product Vision
+![Knowledge System 2.0 English workspace, with capture, search, note metrics and a pinned working set](docs/screenshots/workspace-en.webp)
 
-The system is built around a simple workflow:
+*The running application, using synthetic demonstration notes.*
 
-capture -> connect -> revisit
+## Workbench in action
 
-Instead of treating notes as isolated CRUD records, the MVP already treats a note as part of a growing knowledge base.
+| English | Русский |
+| --- | --- |
+| [![English note editor](docs/screenshots/editor-en.webp)](docs/screenshots/editor-en.webp) | [![Russian knowledge workspace](docs/screenshots/workspace-ru.webp)](docs/screenshots/workspace-ru.webp) |
 
-The product tries to help answer practical questions such as:
+[![Mobile workspace, English interface](docs/screenshots/mobile-en.webp)](docs/screenshots/mobile-en.webp)
 
-- What do I already know about this topic?
-- Which notes connect to this one?
-- Which notes act as hubs for a broader theme?
-- Which note titles are mentioned but not yet linked?
+*Mobile workspace (390 px). [Russian mobile interface](docs/screenshots/mobile-ru.webp).*
 
-That is why wiki links, backlinks, hub notes, and unlinked mentions are part of the MVP itself rather than being postponed to a future version.
+The desktop workspace puts quick capture and search first, with a working set of recent, pinned and hub notes. The mobile layout keeps reading and editing in a single column. Both languages ship in the same deployment: switch **RU / EN** in the top navigation without JavaScript. Interface labels, validation, dates and counts are localized; titles, note text, tags and wiki tokens you write are not translated. Language choice is carried by the configured NANDE navigation links. Save or copy an unsaved draft before switching languages.
 
-## MVP Features
+## What you can do
 
-Implemented in the current project:
+| Workflow | Features |
+| --- | --- |
+| Capture | Create and edit standard or hub notes; pin important items, assign comma-separated tags and see a live word count. |
+| Connect | Write `[[Note Title]]` in a note to link existing notes. Follow resolved links from the reading page, discover backlinks and review unlinked mentions. |
+| Revisit | Browse a paginated note library, hub and tag pages, recently updated notes, newest captures and pinned notes. |
+| Find | Search titles, content and tags through Unicode-aware substring matching. Search works with a normal GET form and is progressively enhanced by HTMX. |
+| Work safely | Signed note revisions detect stale writes and preserve the submitted draft when another edit wins. The notebook and dashboard summary are protected independently. |
 
-- operator-provisioned owner account, login, logout, and a minimal profile page
-- note creation, editing, listing, and detail pages
-- immutable auto-generated note slugs
-- note types: `standard` and `hub`
-- pinned notes
-- tag syncing during note create/update
-- wiki-link parsing from `[[Note Title]]`
-- persisted directed note links
-- backlinks on note detail pages
-- deterministic unlinked mention detection
-- title/content/tag search
-- lightweight knowledge overview page
-- selective HTMX enhancements for:
-  - note create/edit submit flows
-  - search result refresh
-
-Explicitly not implemented in the MVP:
-
-- graph visualization
-- typed relationships
-- note history/versioning
-- lifecycle/status systems
-- AI summaries
-- semantic search
-- collaboration/comments
-- real-time editing
-- plugin architecture
-
-## Why Hub Notes and Unlinked Mentions Are Already in the MVP
-
-This project is meant to feel like a knowledge tool from the start, not a generic notes app with extra features planned for later.
-
-`hub` notes are included in the MVP because they provide thematic entry points across the knowledge base without requiring any extra domain model. They are still normal notes, but they make the system more useful for revisiting topics.
-
-Unlinked mentions are included in the MVP because they support the core value of connection discovery. The implemented behavior stays deliberately lightweight and deterministic: it only checks existing note titles in note content, excludes the current note, and avoids suggesting notes that are already linked explicitly.
+Current scope intentionally excludes a graph visualization, rich Markdown editor, note history, real-time collaboration, comments, AI summaries, semantic search, plugins and federated search.
 
 ## Architecture
 
-The project follows a clear read/write split:
+**Python · Django 6.0 · Django templates · HTMX · SQLite / PostgreSQL · Pillow · WhiteNoise · Gunicorn · Docker**
 
-- write workflows live in app-level `services.py`
-- read/query logic lives in app-level `selectors.py`
-- views stay thin
-- forms stay thin
-- templates contain presentation only, not business logic
+The interface is server-rendered, with small HTMX enhancements for note forms and search results. The application does not depend on React, Vue or a heavy client-side framework. Domain writes live in services, read/query logic in selectors; views and forms stay thin.
 
-This keeps domain behavior testable and avoids pushing workflow logic into Django views or templates.
+| Module | Responsibility |
+| --- | --- |
+| `accounts/` | Owner-only authentication, profile and avatar |
+| `notes/` | Note creation, editing, pins, immutable slugs and revision guards |
+| `links/` | Wiki-link parsing, persistent directed relationships, backlinks and mentions |
+| `tags/` | Tag normalization and synchronization |
+| `search/` | Bounded note retrieval by title, content and tag |
+| `dashboard/` | Notebook overview, counts and previews |
+| `core/` | Shared ecosystem navigation, RU/EN language selection, health and protected summary |
+| `api/` | Reserved application for future API work |
+| `templates/`, `static/`, `locale/` | Server-rendered interface, assets and translations |
 
-Examples in the current MVP:
+The core models are `Profile`, `Note`, `Tag` and `NoteLink`. See [Workbench design decisions](docs/knowledge-workbench-2.0.md) for the visual and architectural boundaries.
 
-- `notes/services.py` handles note creation, note update, and pin/unpin workflows
-- `tags/services.py` handles deterministic tag normalization and syncing
-- `links/services.py` handles wiki-link extraction and link synchronization
-- `notes/selectors.py`, `links/selectors.py`, `search/selectors.py`, and `dashboard/selectors.py` centralize read logic
+## Quick start
 
-### Core Domain Models
-
-- `Profile`: linked to Django `User`
-- `Note`: title, slug, content, note type, pinned flag, timestamps
-- `Tag`: simple reusable note tags with immutable slug
-- `NoteLink`: directed wiki-style relationship between notes
-
-## Tech Stack
-
-- Python
-- Django
-- Django templates
-- HTMX
-- SQLite for local development
-- PostgreSQL via `DATABASE_URL` in production
-- Pillow for profile avatar support
-- Ruff for linting
-
-No React, Vue, or frontend-heavy client architecture is used. The app is intentionally server-rendered with small HTMX improvements where they help.
-
-## Project Structure
-
-```text
-accounts/   owner authentication, login/logout, profile
-notes/      core note model and note workflows
-links/      wiki-link parsing, link persistence, backlinks, unlinked mentions
-tags/       tagging support
-search/     practical note search
-dashboard/  lightweight overview page
-core/       reserved for shared utilities
-api/        reserved for future integration work, not used by the MVP
-templates/  Django templates
-static/     CSS and static assets
-```
-
-## Key Behavior
-
-### Notes
-
-- Note slugs are generated automatically on creation.
-- Note slugs are immutable after creation.
-- `note_type` supports `standard` and `hub`.
-- Notes can be pinned.
-
-### Tags
-
-- Tags are entered through the note form as a comma-separated input.
-- Tag syncing is deterministic and handled through services.
-- Tag slugs are generated automatically and remain immutable.
-
-### Wiki Links and Backlinks
-
-- The system parses `[[Note Title]]` references from note content.
-- Links are created only for existing notes in the MVP.
-- Links are resynced whenever note content changes.
-- Each note detail page shows outgoing links and backlinks.
-
-### Unlinked Mentions
-
-- The system checks plain note content for existing note titles.
-- Matching is deterministic and title-based.
-- The current note is excluded.
-- Already linked notes are excluded.
-- No links are auto-created.
-
-### Search
-
-The current search supports:
-
-- title matches
-- content matches
-- tag matches
-
-It stays database-agnostic and does not use PostgreSQL-only search features.
-
-## Overview Page
-
-The home page is intentionally lightweight and note-centric. It helps with revisit and navigation through:
-
-- recent notes
-- recently updated notes
-- pinned notes
-- hub notes
-
-This is intentionally not an analytics dashboard.
-
-## Setup
-
-### 1. Clone the repository
+Use Python 3.14 (the version exercised by CI) and an isolated local database. To install the 2.0 release:
 
 ```bash
-git clone https://github.com/f1sherFM/knowledge_System.git
+git clone --branch main https://github.com/f1sherFM/knowledge_System.git
 cd knowledge_System
+python -m venv .venv
 ```
 
-### 2. Create and activate a virtual environment
+Activate the environment and make a local configuration.
 
-Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
+Copy-Item .env.example .env
 ```
 
-macOS/Linux:
+**Linux / macOS**
 
 ```bash
-python -m venv venv
-source venv/bin/activate
+source .venv/bin/activate
+cp .env.example .env
 ```
 
-### 3. Install dependencies
+The example explicitly enables local development (`DEBUG=True`) and defaults to SQLite. Never use its placeholder signing key in production.
 
 ```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-
-Copy `.env.example` to `.env` and adjust values as needed.
-
-Example:
-
-```env
-SECRET_KEY=change-me
-DEBUG=True
-ALLOWED_HOSTS=127.0.0.1,localhost
-TIME_ZONE=Asia/Yekaterinburg
-# DATABASE_URL=postgresql://user:password@localhost:5432/knowledge_system
-```
-
-### 5. Apply migrations
-
-```bash
+python -m pip install -r requirements.txt
 python manage.py migrate
-```
-
-### 6. Provision the notebook owner
-
-```bash
 python manage.py createsuperuser
 ```
 
-This MVP is a **single-owner notebook**, not a shared or multi-tenant workspace.
-Public signup is closed, including on an empty installation. Provision the
-owner from the operator's terminal, then set `NANDE_OWNER_USERNAME` to their
-exact existing username. The same admission policy applies to the app and
-Django admin; the owner can use admin only with Django's normal staff permission.
-Existing notes are read-only in Django admin: use its **Open guarded note
-editor** link to edit a saved note with version/conflict protection. Admin
-add, browse and delete retain their normal Django permissions. Forms opened
-in the old admin before this upgrade cannot save over newer edits.
-
-If the setting is omitted, only a single existing active user may authenticate.
-Zero active accounts, multiple active accounts, or a configured username that
-does not identify an active account cannot sign in until the operator explicitly
-provisions or selects the intended owner. Existing users and notes are retained;
-the setting does not reassign any notes or delete any accounts. If upgrading an
-existing installation with multiple users, set the intended owner before
-restarting. Previously signed-in sessions must authenticate again after the
-backend change. Keep the explicit owner configured in production.
-
-### 7. Run the development server
+Set `NANDE_OWNER_USERNAME` in your local `.env` to the exact username you just created, then start the server:
 
 ```bash
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8102
 ```
 
-Open:
+Open [the notebook](http://127.0.0.1:8102/) and sign in. The [Django admin](http://127.0.0.1:8102/admin/) is also available to the owner with normal staff permissions. The port matches the default Knowledge System URL in the ecosystem configuration.
 
-- app: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-- admin: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+### Owner access
 
-## Database Strategy
+Public registration is closed, including on an empty installation. The operator provisions the owner. If `NANDE_OWNER_USERNAME` is omitted, only a single existing active user can authenticate; zero or multiple active users, or an invalid configured owner, require operator intervention. This rule applies to the app and Django admin. Configure the explicit owner in production and before upgrading an installation with multiple users; no users or notes are deleted or reassigned. Previously signed-in sessions must authenticate again after the owner-backend upgrade.
 
-The project follows an environment-driven database setup:
+Existing notes cannot be edited directly in admin. Use **Open guarded note editor** to retain revision/conflict protection. Admin add, browse and delete still require ordinary Django permissions.
 
-- local development defaults to SQLite
-- if `DATABASE_URL` is provided, Django uses that database instead
-- production is intended to use PostgreSQL
+## Data and retrieval guarantees
 
-This keeps local setup simple while preserving a realistic deployment path.
+- **Stable note URLs:** slugs are immutable after creation. Duplicate titles are disambiguated within 255 characters; `create` and `hubs` are reserved. Upgrades repair previously unreachable reserved or invalid overlength slugs but retain valid URLs.
+- **Unicode tags:** tags preserve the first spelling of a case-insensitive duplicate, have immutable slugs and reject invalid labels or labels longer than 80 characters.
+- **Persistent wiki relations:** a new token binds to the oldest matching note other than the source. Its existing binding survives target renames and duplicate titles while the token remains present. Removing and saving the token before adding it again resolves it afresh. Different tokens bound to one target produce a single backlink. Ambiguous historical token groups retain their backlinks until edited; replace them with current titles to choose intended targets. The derived link index is read-only in admin.
+- **Unlinked mentions:** deterministic matching checks existing note titles in plain text, excludes the current note and notes already linked, and never creates links automatically.
+- **Portable search:** case-folded Unicode substrings are supported on SQLite and PostgreSQL; no stemming or semantic retrieval is implied. Supported writes maintain the search columns, including fixture loads; direct bulk SQL changes bypass that domain path. Browse, tag and search pages show 25 results per page. Home totals count all items, independent of preview length.
+- **Write safety:** concurrent edits are guarded; SQLite uses IMMEDIATE write transactions, while PostgreSQL is the preferred multi-worker production database.
 
-The MVP intentionally avoids PostgreSQL-only features so the application remains practical in both environments.
+## NANDE ecosystem
 
-With `DEBUG=False`, missing `DATABASE_URL` is a startup error. Use PostgreSQL
-for multi-worker deployments, or explicitly point SQLite at an absolute file
-on a persistent volume (never the disposable container layer). SQLite uses
-IMMEDIATE write transactions to serialize domain writes; high write concurrency
-is better served by PostgreSQL.
+| Workspace | Role | Default local URL |
+| --- | --- | --- |
+| [Dev Dashboard](https://github.com/f1sherFM/Dev_Dashboard) | Daily workbench and connected overview | `http://127.0.0.1:8101` |
+| **Knowledge System** | Capture, connect and revisit private notes | `http://127.0.0.1:8102` |
+| [Knowledge Base](https://github.com/f1sherFM/knowledge_base) | Publish and discover knowledge | `http://127.0.0.1:8103` |
+| [Team Task Manager](https://github.com/f1sherFM/Team_Task_Manager) | Projects, workspaces and task execution | `http://127.0.0.1:8104` |
 
-### Retrieval and linking guarantees
+Configure the four origins in [`.env.example`](.env.example): `DEV_DASHBOARD_URL`, `KNOWLEDGE_SYSTEM_URL`, `KNOWLEDGE_BASE_URL`, `TASK_MANAGER_URL`. Each app has its own authentication; the global navigation is not SSO.
 
-- Note URLs remain immutable across edits. Duplicate titles are disambiguated
-  with a numeric suffix (within 255 characters). `create` and `hubs` are
-  reserved routes. An upgrade repairs only previously unreachable reserved
-  slugs and invalid overlength slugs; old valid URLs keep their meaning.
-- Tag input supports Unicode, retains the first spelling of a case-insensitive
-  duplicate and validates each label before saving. Existing tags keep their
-  URLs. Labels longer than 80 characters or without a usable slug are rejected.
-- A new `[[Title]]` reference binds to the oldest matching note other than the
-  source. That binding survives duplicate-title edits and target renames for
-  as long as the original token stays in the source. Remove and save the token
-  before adding it again to resolve it afresh. Different tokens bound to one
-  target produce one backlink. Admin note creation also synchronizes links.
-  The derived link index is read-only in admin; edit the source note body to
-  change its relationships.
-  On upgrade, uniquely identifiable historical tokens retain their persisted
-  targets, even if the target was already renamed. When several old edges or
-  tokens cannot be paired unambiguously, their existing backlinks remain as
-  a group while all those tokens are present. Editing/removing a token in
-  that group resolves the remaining unbound tokens against current titles;
-  replace them with the current titles to choose the intended targets.
-- Search uses case-folded Unicode substrings in titles, bodies and tag names
-  on both databases, not language-specific stemming. Case-folded columns are
-  maintained by supported note/tag writes and reconstructed on fixture load.
-  Direct bulk SQL changes to text fields bypass the domain write path.
-  Browse, tag and search pages show 25 results at a time; the home totals count
-  every hub/pin, independently of the shorter previews.
+### Running all four apps together locally
 
-## Service Readiness
+The single-app quick start above uses `127.0.0.1`. Browser cookies are scoped by hostname, not port, so four independently authenticated Django apps on `127.0.0.1` with different ports can overwrite one another's session cookies. For a combined synthetic-data preview, use distinct loopback addresses on systems that support them. Set the same four URLs in every app's local configuration; keep each app's own allowed hosts and start it on its assigned address and port:
 
-The app includes a lightweight health endpoint for deployment checks:
+```dotenv
+DEV_DASHBOARD_URL=http://127.0.0.11:8101
+KNOWLEDGE_SYSTEM_URL=http://127.0.0.12:8102
+KNOWLEDGE_BASE_URL=http://127.0.0.13:8103
+TASK_MANAGER_URL=http://127.0.0.14:8104
+# Knowledge System only:
+ALLOWED_HOSTS=127.0.0.12,127.0.0.1,localhost
+CSRF_TRUSTED_ORIGINS=http://127.0.0.12:8102
+```
 
 ```bash
-curl http://127.0.0.1:8000/healthz/
+python manage.py runserver 127.0.0.12:8102
 ```
 
-Expected response:
+Open `http://127.0.0.12:8102/`. Loopback alias availability can vary on Windows; use distinct locally mapped hostnames as an alternative and adjust the URLs, allowed hosts and listener addresses consistently. These are development-only addresses, not public deployment settings. Authentication remains independent, and each app needs its own local database.
 
-```json
-{"status": "ok", "service": "knowledge_system"}
+| Endpoint | Contract |
+| --- | --- |
+| `GET /healthz/` | Public health and service identity only. |
+| `GET /ecosystem/summary/` | Non-cacheable, authenticated notebook counts, recent items and links for Dev Dashboard. |
+
+```bash
+curl http://127.0.0.1:8102/healthz/
+# {"status": "ok", "service": "knowledge_system"}
 ```
 
-Production-oriented runtime support includes:
+The summary requires a separate strong random `NANDE_SUMMARY_TOKEN`. Set the corresponding `KNOWLEDGE_SYSTEM_SUMMARY_TOKEN` on Dev Dashboard and configure its summary URL. The consumer sends the token in an HTTPS `Authorization: Bearer <token>` header, never in URLs or browser code. Missing/invalid authorization returns 401; missing service configuration returns 403. Dashboard must display an unavailable state until configured. Do not reuse the signing key. Health and summary machine contracts are locale-independent.
 
-- environment-driven settings through `.env`
-- PostgreSQL support through `DATABASE_URL`
-- WhiteNoise static file serving
-- Gunicorn runtime for Linux deployment
-- Docker image and entrypoint
-- automatic `migrate` and `collectstatic` during container startup
+## Production and Docker
 
-Important production environment variables:
+Production mode is the default, including in Docker. With `DEBUG=False`, startup fails closed unless a strong `SECRET_KEY` and persistent `DATABASE_URL` are configured. The signing key must be at least 50 characters, unique and stable across restarts. Generate a deployment key with Django's `get_random_secret_key()` helper and store it in the deployment secret configuration, never the repository.
 
-```env
-SECRET_KEY=<generated-secret>
-DEBUG=False
-NANDE_OWNER_USERNAME=<existing-owner-username>
-NANDE_SUMMARY_TOKEN=<separate-knowledge-system-summary-secret>
-ALLOWED_HOSTS=knowledge.example.com,127.0.0.1
-CSRF_TRUSTED_ORIGINS=https://knowledge.example.com
-DATABASE_URL=postgresql://user:password@postgres:5432/knowledge_system
-SECURE_PROXY_SSL_HEADER=True
-SECURE_SSL_REDIRECT=True
-SECURE_HSTS_SECONDS=31536000
-SECURE_HSTS_INCLUDE_SUBDOMAINS=True
-SECURE_HSTS_PRELOAD=False
-SESSION_COOKIE_SECURE=True
-CSRF_COOKIE_SECURE=True
-```
+Configure these values in a separately managed environment:
 
-Production mode is the default, including in the Docker image. Generate a
-unique deployment key with Django's `get_random_secret_key()` helper and store it
-in the deployment's secret configuration (never commit it). Replace the
-placeholder above; missing, blank, weak and development-marked signing keys
-abort startup before migrations/HTTP service. Keep the key stable across restarts
-and replica deployments. Use `DEBUG=True` only for intentional local development
-or isolated tests, not on a network-facing deployment.
+| Variables | Production guidance |
+| --- | --- |
+| `DEBUG`, `SECRET_KEY` | `False`; provide a generated deployment-specific key. |
+| `NANDE_OWNER_USERNAME`, `NANDE_SUMMARY_TOKEN` | Existing active owner; separate summary secret if integrating with Dashboard. |
+| `DATABASE_URL` | PostgreSQL recommended; absolute SQLite file on a persistent volume is supported. |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Real public hostnames and HTTPS origins. |
+| `SECURE_PROXY_SSL_HEADER`, `SECURE_SSL_REDIRECT` | Enable for a correctly configured trusted HTTPS reverse proxy. |
+| `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | Enable under HTTPS; language cookie follows the session's security setting. |
+| `SECURE_HSTS_SECONDS`, `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD` | Configure for your HTTPS rollout; enable preload only when ready for permanent HTTPS and browser preload submission. |
 
-### NANDE integration
-
-`/healthz/` remains public and only returns the service identity and status.
-`/ecosystem/summary/` contains private notebook activity and requires the
-service-specific `NANDE_SUMMARY_TOKEN`. Configure a dedicated random secret for
-Knowledge System; on Dev Dashboard set `KNOWLEDGE_SYSTEM_SUMMARY_TOKEN` to the
-same value. The consumer sends it in the HTTPS `Authorization: Bearer <token>`
-header. Do not reuse the signing key, embed credentials in URLs or send the
-token to the browser. The summary returns JSON 401 if authentication is missing
-or invalid, JSON 403 if no service token is configured, and the original JSON
-summary on successful authentication. Summary responses are not cacheable.
-Configure both sides together; until then the Dashboard should show this
-summary as unavailable, not anonymous metrics.
-
-Set `SECURE_HSTS_PRELOAD=True` only after the production domain is permanently served over HTTPS and is ready for browser preload submission.
-
-Build and run with Docker (the example uses a separately prepared production environment file):
+Build and run with a separately prepared `.env.production` pointing to persistent PostgreSQL. The container runs migrations and collects static assets before Gunicorn starts.
 
 ```bash
 docker build -t knowledge-system .
-# DATABASE_URL in .env.production points to a persistent PostgreSQL service.
 docker run --env-file .env.production -v knowledge-media:/app/media -p 8000:8000 knowledge-system
 
-# Alternative: explicitly persist the SQLite file and uploaded media across replacements.
+# Alternative: explicitly persist SQLite and uploaded media.
 docker run --env-file .env.production -e DATABASE_URL=sqlite:////data/knowledge.sqlite3 \
   -e PORT=8123 -v knowledge-data:/data -v knowledge-media:/app/media -p 8123:8123 knowledge-system
 ```
 
-Back up the notebook database and uploaded media before upgrades. The first
-upgrade backfills search columns and link bindings and may repair invalid URLs.
-Rolling migrations back will not reconstruct the old invalid slugs. The default
-Gunicorn launcher honors numeric `PORT` values between 1 and 65535; a custom
-container command can specify its own listener. The media volume persists
-uploads; serve production media through your configured media server.
+Set the public ecosystem URLs to the actual deployment origins. The Gunicorn launcher accepts numeric `PORT` values between 1 and 65535; a custom container command can specify its own listener. WhiteNoise serves static files; serve uploads through the configured production media server.
 
-## Running Checks and Tests
+> Back up the database and uploaded media before upgrades. Existing migrations backfill search/link state and may repair invalid URLs; reversing them does not reconstruct the old invalid slugs. Keep databases and media off the disposable container layer. Do not run `DEBUG=True` on a public deployment.
 
-Project checks (using the explicitly local configuration from `.env.example`):
+## Tests and verification
+
+Run against the isolated local configuration from `.env.example`, never production:
 
 ```bash
 python manage.py check
-```
-
-Linting:
-
-```bash
+python manage.py makemigrations --check --dry-run
 python -m ruff check .
-```
-
-Full default discovery, including the `core` contracts:
-
-```bash
+python scripts/check_locales.py --audit-marked
 python manage.py test
 ```
 
-CI runs full discovery on Python 3.14 with SQLite and PostgreSQL 16 as well as
-lint, Django checks, and migration drift checks. The browser cases run in a
-separate required job with Playwright/Chromium; without the explicit switch
-they are skipped. The PostgreSQL suite exercises independent concurrent writes.
-For the browser job locally:
+The [CI workflow](.github/workflows/checks.yml) runs Python 3.14 on SQLite and PostgreSQL 16, checking lint, migration drift and the translation catalog. The browser job explicitly opts into real Chromium tests; container smoke tests check failed startup without the database, alternate ports and persistence across container replacements.
+
+To run the browser suite locally:
 
 ```bash
 python -m pip install playwright==1.66.1
@@ -423,39 +209,15 @@ python -m playwright install chromium
 KS_TEST_BROWSER=1 DEBUG=True python manage.py test search.test_browser
 ```
 
-A separate image smoke job checks startup without DB configuration, the
-nondefault listener and persisted notebook data across container replacement.
-Tests use synthetic data; none depend on live NANDE services.
+In PowerShell, set the flags before running the final command: `$env:KS_TEST_BROWSER="1"; $env:DEBUG="True"`. The test fixtures are synthetic and do not depend on live NANDE services.
 
-## Screenshots
+## Documentation
 
-Suggested portfolio screenshots to add later:
+- [Workbench 2.0 UX audit and implementation](docs/knowledge-workbench-2.0.md)
+- [Shared NANDE design system](docs/design-system.md)
+- [English and Russian localization, maintainer workflow](docs/localization.md)
+- [Architecture and contributor guidance](AGENTS.md)
+- [Implementation plan](IMPLEMENTATION_PLAN.md)
+- [Roadmap](ROADMAP.md)
 
-- overview page
-- note detail page with outgoing links, backlinks, and unlinked mentions
-- hub notes listing
-- search results
-- note create/edit flow
-
-If you add screenshots, place them in a dedicated folder such as `docs/screenshots/` and update this section with embedded images.
-
-## Roadmap Context
-
-The repository includes planning documents for later evolution:
-
-- `AGENTS.md`
-- `IMPLEMENTATION_PLAN.md`
-- `ROADMAP.md`
-
-The current README describes the implemented MVP only. Future roadmap ideas such as richer relationship models, analytics, or broader ecosystem features should not be read as already shipped behavior.
-
-## Portfolio Review Notes
-
-For a reviewer, the most important aspects of this project are:
-
-- the note-centric product framing
-- the read/write architecture with services and selectors
-- deterministic wiki-link and unlinked-mention behavior
-- selective HTMX use without turning the app into a JS-heavy system
-- SQLite-to-PostgreSQL deployment strategy
-- practical test coverage around domain workflows and invariants
+Planning documents describe future decisions; they are not a list of already implemented features.

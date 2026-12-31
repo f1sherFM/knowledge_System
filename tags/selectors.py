@@ -14,4 +14,4 @@ def get_note_tags(*, note: Note) -> QuerySet[Tag]:
 
 
 def get_notes_by_tag(*, tag: Tag) -> QuerySet[Note]:
-    return tag.notes.defer("content_fold", "title_fold").order_by("-updated_at", "title", "pk")
+    return tag.notes.defer("content_fold", "title_fold").prefetch_related("tags").order_by("-updated_at", "title", "pk")

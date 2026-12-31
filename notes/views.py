@@ -4,13 +4,16 @@ from django.core import signing
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.generic import DetailView, FormView, ListView
 
 from .forms import NoteEditForm, NoteForm
 from .models import Note
 from .selectors import get_hub_notes, get_note_by_slug, get_recent_notes
 from .services import NoteEditConflict, create_note, update_note
-from links.selectors import get_note_backlinks, get_note_links, get_unlinked_mentions
+from links.selectors import (
+    get_note_backlinks, get_note_links, get_unlinked_mentions, get_wikilink_segments,
+)
 from tags.selectors import get_note_tags
 
 
@@ -50,7 +53,10 @@ class NoteDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["outgoing_links"] = get_note_links(note=self.object)
+        context["outgoing_links"] = list(get_note_links(note=self.object))
+        context["body_segments"] = get_wikilink_segments(
+            content=self.object.content, links=context["outgoing_links"]
+        )
         context["backlinks"] = get_note_backlinks(note=self.object)
         context["unlinked_mentions"] = get_unlinked_mentions(note=self.object)
         context["is_hub_note"] = self.object.note_type == Note.NoteType.HUB
@@ -61,9 +67,15 @@ class NoteCreateView(LoginRequiredMixin, FormView):
     form_class = NoteForm
     template_name = "notes/note_form.html"
 
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("type") == Note.NoteType.HUB:
+            initial["note_type"] = Note.NoteType.HUB
+        return initial
+
     def form_valid(self, form):
         note = create_note(**form.cleaned_data)
-        messages.success(self.request, "Note created.")
+        messages.success(self.request, _("Note created."))
         detail_url = reverse("notes:detail", kwargs={"slug": note.slug})
 
         if self.request.htmx:
@@ -86,8 +98,8 @@ class NoteCreateView(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["page_title"] = "Create Note"
-        context["submit_label"] = "Create note"
+        context["page_title"] = _("Create Note")
+        context["submit_label"] = _("Create note")
         return context
 
 
@@ -140,13 +152,13 @@ class NoteUpdateView(LoginRequiredMixin, FormView):
         except (signing.BadSignature, Note.DoesNotExist, NoteEditConflict):
             form.add_error(
                 None,
-                "This note changed or was removed after you opened the editor. "
-                "Your draft is below and has not been saved. Copy it before "
-                "reopening the current note in a new editor.",
+                _("This note changed or was removed after you opened the editor. "
+                  "Your draft is below and has not been saved. Copy it before "
+                  "reopening the current note in a new editor."),
             )
             return self.render_edit_error(form, conflict=True)
 
-        messages.success(self.request, "Note updated.")
+        messages.success(self.request, _("Note updated."))
         detail_url = reverse("notes:detail", kwargs={"slug": note.slug})
 
         if self.request.htmx:
@@ -174,7 +186,7 @@ class NoteUpdateView(LoginRequiredMixin, FormView):
             # A hidden field still needs visible error feedback.
             form.add_error(
                 None,
-                "The edit version is missing or invalid. Copy your draft and reopen the note.",
+                _("The edit version is missing or invalid. Copy your draft and reopen the note."),
             )
         return self.render_edit_error(form)
 
@@ -182,6 +194,6 @@ class NoteUpdateView(LoginRequiredMixin, FormView):
         context = super().get_context_data(**kwargs)
         note = getattr(self, "note", None)
         context["note"] = note
-        context["page_title"] = f"Edit {note.title}" if note else "Edit note"
-        context["submit_label"] = "Save note"
+        context["page_title"] = _("Edit %(title)s") % {"title": note.title} if note else _("Edit note")
+        context["submit_label"] = _("Save note")
         return context

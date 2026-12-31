@@ -1,5 +1,6 @@
 from core.search_fields import FoldedTextField, include_folded_fields
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
 from django.db import models
 from django.utils.text import slugify
 
@@ -21,7 +22,7 @@ class Tag(models.Model):
         if self.pk:
             original_slug = type(self).objects.filter(pk=self.pk).values_list("slug", flat=True).first()
             if original_slug and self.slug != original_slug:
-                raise ValidationError("Slug is immutable after creation.")
+                raise ValidationError(_("Slug is immutable after creation."))
         elif not self.slug:
             self.slug = self.generate_unique_slug()
 
