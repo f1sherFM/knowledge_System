@@ -1,0 +1,58 @@
+name: Notebook checks
+on: [pull_request, push]
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgresql]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: notebook
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DEBUG: 'True'
+      DATABASE_URL: ${{ matrix.database == 'postgresql' && 'postgresql://postgres:fixture@localhost:5432/notebook' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m ruff check .
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test --verbosity 2
+
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      DEBUG: 'True'
+      KS_TEST_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements.txt playwright==1.66.1
+      - run: python -m playwright install --with-deps chromium
+      - run: python manage.py test search.test_browser --verbosity 2
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t notebook:ci .
+      - run: bash scripts/check_container.sh notebook:ci

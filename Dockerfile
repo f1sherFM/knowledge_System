@@ -20,4 +20,4 @@ RUN chmod +x docker/entrypoint.sh
 EXPOSE 8000
 
 ENTRYPOINT ["docker/entrypoint.sh"]
-CMD ["gunicorn", "knowledge_system.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+CMD ["serve"]

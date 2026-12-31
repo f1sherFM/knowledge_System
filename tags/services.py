@@ -1,5 +1,6 @@
 from collections.abc import Iterable
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.text import slugify
 
@@ -21,11 +22,12 @@ def normalize_tag_names(*, raw_tags: str | Iterable[str]) -> list[str]:
         if not normalized_name:
             continue
 
-        slug = slugify(normalized_name)
-        if not slug:
-            continue
-
-        names_by_slug.setdefault(slug, normalized_name)
+        if len(normalized_name) > 80:
+            raise ValidationError("Each tag must be 80 characters or fewer.")
+        key = slugify(normalized_name, allow_unicode=True)
+        if not key or len(key) > 80:
+            raise ValidationError("Each tag must form a nonempty label of at most 80 letters, numbers, hyphens or underscores.")
+        names_by_slug.setdefault(normalized_name.casefold(), normalized_name)
 
     return list(names_by_slug.values())
 
@@ -36,8 +38,19 @@ def sync_note_tags(*, note: Note, raw_tags: str | Iterable[str]) -> list[Tag]:
     tags: list[Tag] = []
 
     for name in normalized_names:
-        slug = slugify(name)
-        tag, _ = Tag.objects.get_or_create(slug=slug, defaults={"name": name})
+        # Keep existing public URLs (including legacy ASCII transliterations).
+        tag = Tag.objects.filter(name_fold=name.casefold()).order_by("pk").first()
+        if tag is None:
+            base = slugify(name, allow_unicode=True)
+            index = 1
+            while True:
+                suffix = "" if index == 1 else f"-{index}"
+                tag, _ = Tag.objects.get_or_create(
+                    slug=base[:80 - len(suffix)] + suffix, defaults={"name": name}
+                )
+                if tag.name.casefold() == name.casefold():
+                    break
+                index += 1
         tags.append(tag)
 
     note.tags.set(tags)

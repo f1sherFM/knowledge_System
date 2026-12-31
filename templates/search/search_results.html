@@ -18,6 +18,8 @@
         class="stack-form"
         hx-get="{% url 'search:results' %}"
         hx-target="#search-results"
+        hx-trigger="submit, input changed delay:300ms from:#id_query"
+        hx-sync="this:replace"
         hx-swap="innerHTML"
         hx-push-url="true"
     >

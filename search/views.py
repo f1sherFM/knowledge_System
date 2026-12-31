@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.paginator import Paginator
 from django.template.response import TemplateResponse
 from django.views.generic import TemplateView
 
@@ -21,7 +22,8 @@ class SearchView(LoginRequiredMixin, TemplateView):
 
         context["form"] = form
         context["query"] = query
-        context["results"] = results
+        page = Paginator(results, 25).get_page(self.request.GET.get("page"))
+        context.update(results=page.object_list, page_obj=page)
         return context
 
     def render_to_response(self, context, **response_kwargs):

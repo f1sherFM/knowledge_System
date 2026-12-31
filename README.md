@@ -271,6 +271,41 @@ This keeps local setup simple while preserving a realistic deployment path.
 
 The MVP intentionally avoids PostgreSQL-only features so the application remains practical in both environments.
 
+With `DEBUG=False`, missing `DATABASE_URL` is a startup error. Use PostgreSQL
+for multi-worker deployments, or explicitly point SQLite at an absolute file
+on a persistent volume (never the disposable container layer). SQLite uses
+IMMEDIATE write transactions to serialize domain writes; high write concurrency
+is better served by PostgreSQL.
+
+### Retrieval and linking guarantees
+
+- Note URLs remain immutable across edits. Duplicate titles are disambiguated
+  with a numeric suffix (within 255 characters). `create` and `hubs` are
+  reserved routes. An upgrade repairs only previously unreachable reserved
+  slugs and invalid overlength slugs; old valid URLs keep their meaning.
+- Tag input supports Unicode, retains the first spelling of a case-insensitive
+  duplicate and validates each label before saving. Existing tags keep their
+  URLs. Labels longer than 80 characters or without a usable slug are rejected.
+- A new `[[Title]]` reference binds to the oldest matching note other than the
+  source. That binding survives duplicate-title edits and target renames for
+  as long as the original token stays in the source. Remove and save the token
+  before adding it again to resolve it afresh. Different tokens bound to one
+  target produce one backlink. Admin note creation also synchronizes links.
+  The derived link index is read-only in admin; edit the source note body to
+  change its relationships.
+  On upgrade, uniquely identifiable historical tokens retain their persisted
+  targets, even if the target was already renamed. When several old edges or
+  tokens cannot be paired unambiguously, their existing backlinks remain as
+  a group while all those tokens are present. Editing/removing a token in
+  that group resolves the remaining unbound tokens against current titles;
+  replace them with the current titles to choose the intended targets.
+- Search uses case-folded Unicode substrings in titles, bodies and tag names
+  on both databases, not language-specific stemming. Case-folded columns are
+  maintained by supported note/tag writes and reconstructed on fixture load.
+  Direct bulk SQL changes to text fields bypass the domain write path.
+  Browse, tag and search pages show 25 results at a time; the home totals count
+  every hub/pin, independently of the shorter previews.
+
 ## Service Readiness
 
 The app includes a lightweight health endpoint for deployment checks:
@@ -341,8 +376,20 @@ Build and run with Docker (the example uses a separately prepared production env
 
 ```bash
 docker build -t knowledge-system .
-docker run --env-file .env.production -p 8000:8000 knowledge-system
+# DATABASE_URL in .env.production points to a persistent PostgreSQL service.
+docker run --env-file .env.production -v knowledge-media:/app/media -p 8000:8000 knowledge-system
+
+# Alternative: explicitly persist the SQLite file and uploaded media across replacements.
+docker run --env-file .env.production -e DATABASE_URL=sqlite:////data/knowledge.sqlite3 \
+  -e PORT=8123 -v knowledge-data:/data -v knowledge-media:/app/media -p 8123:8123 knowledge-system
 ```
+
+Back up the notebook database and uploaded media before upgrades. The first
+upgrade backfills search columns and link bindings and may repair invalid URLs.
+Rolling migrations back will not reconstruct the old invalid slugs. The default
+Gunicorn launcher honors numeric `PORT` values between 1 and 65535; a custom
+container command can specify its own listener. The media volume persists
+uploads; serve production media through your configured media server.
 
 ## Running Checks and Tests
 
@@ -358,11 +405,27 @@ Linting:
 python -m ruff check .
 ```
 
-Full relevant test suite:
+Full default discovery, including the `core` contracts:
 
 ```bash
 python manage.py test
 ```
+
+CI runs full discovery on Python 3.14 with SQLite and PostgreSQL 16 as well as
+lint, Django checks, and migration drift checks. The browser cases run in a
+separate required job with Playwright/Chromium; without the explicit switch
+they are skipped. The PostgreSQL suite exercises independent concurrent writes.
+For the browser job locally:
+
+```bash
+python -m pip install playwright==1.66.1
+python -m playwright install chromium
+KS_TEST_BROWSER=1 DEBUG=True python manage.py test search.test_browser
+```
+
+A separate image smoke job checks startup without DB configuration, the
+nondefault listener and persisted notebook data across container replacement.
+Tests use synthetic data; none depend on live NANDE services.
 
 ## Screenshots
 

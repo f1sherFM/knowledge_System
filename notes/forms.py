@@ -1,5 +1,7 @@
 from django import forms
 
+from tags.services import normalize_tag_names
+
 from .models import Note
 
 
@@ -12,6 +14,12 @@ class NoteForm(forms.Form):
         help_text="Comma-separated tags, for example: django, pkm, architecture",
     )
     is_pinned = forms.BooleanField(required=False)
+
+
+    def clean_tags_input(self):
+        value = self.cleaned_data["tags_input"]
+        normalize_tag_names(raw_tags=value)
+        return value
 
 
 class NoteEditForm(NoteForm):

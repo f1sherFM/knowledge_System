@@ -49,7 +49,12 @@ print(int(settings.DEBUG))
                 self.assertIn("Production requires", result.stderr)
 
     def test_production_with_test_only_strong_key_and_explicit_development_start(self):
-        result = self.start({"SECRET_KEY": "test-only-A1b2-C3d4-e5F6-G7h8-i9J0-kLmN-oPqR-sTuV-wXyZ"})
+        key = "test-only-A1b2-C3d4-e5F6-G7h8-i9J0-kLmN-oPqR-sTuV-wXyZ"
+        for db in ["", "sqlite:///:memory:", "sqlite:///relative/path.db"]:
+            result = self.start({"SECRET_KEY": key, "DATABASE_URL": db})
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Production", result.stderr)
+        result = self.start({"SECRET_KEY": key, "DATABASE_URL": "postgresql://db/notebook"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "0")
         result = self.start({"DEBUG": "True"})

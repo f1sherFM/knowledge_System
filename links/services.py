@@ -27,24 +27,40 @@ def extract_wikilink_titles(*, content: str) -> list[str]:
 @transaction.atomic
 def sync_note_links(*, note: Note) -> list[NoteLink]:
     referenced_titles = extract_wikilink_titles(content=note.content)
-    referenced_notes = {
-        linked_note.title: linked_note
-        for linked_note in Note.objects.filter(title__in=referenced_titles).exclude(pk=note.pk)
+    # Bind each token to a stable identity while it remains in the source.
+    # This preserves backlinks across a target rename and duplicate-title edits.
+    existing = {link.to_note_id: link for link in NoteLink.objects.filter(from_note=note)}
+    bound = {title: pk for pk, link in existing.items() for title in link.source_titles}
+    current = set(referenced_titles)
+    retained = {
+        pk: link.legacy_tokens for pk, link in existing.items()
+        if link.legacy_tokens and current.issuperset(link.legacy_tokens)
     }
-
-    target_note_ids = [referenced_notes[title].pk for title in referenced_titles if title in referenced_notes]
-
-    NoteLink.objects.filter(from_note=note).exclude(to_note_id__in=target_note_ids).delete()
-
-    links: list[NoteLink] = []
+    unresolved = current.difference(bound)
+    for group in retained.values():
+        unresolved.difference_update(group)
+    for title, pk in (
+        Note.objects.filter(title__in=unresolved).exclude(pk=note.pk)
+        .order_by("pk").values_list("title", "pk")
+    ):
+        bound.setdefault(title, pk)  # oldest available target wins on first bind
+    desired = {}
     for title in referenced_titles:
-        linked_note = referenced_notes.get(title)
-        if linked_note is None:
-            continue
-
-        link, _ = NoteLink.objects.get_or_create(from_note=note, to_note=linked_note)
+        if title in bound:
+            desired.setdefault(bound[title], []).append(title)
+    for pk in retained:
+        desired.setdefault(pk, [])
+    NoteLink.objects.filter(from_note=note).exclude(to_note_id__in=desired).delete()
+    links = []
+    for pk, titles in desired.items():
+        link = existing.get(pk)
+        if link is None:
+            link = NoteLink.objects.create(from_note=note, to_note_id=pk, source_titles=titles)
+        elif link.source_titles != titles or link.legacy_tokens != retained.get(pk, []):
+            link.source_titles = titles
+            link.legacy_tokens = retained.get(pk, [])
+            link.save(update_fields=["source_titles", "legacy_tokens"])
         links.append(link)
-
     return links
 
 

@@ -139,11 +139,22 @@ DATABASES = {
     }
 }
 
-if os.environ.get("DATABASE_URL"):
-    DATABASES["default"] = dj_database_url.parse(
-        os.environ["DATABASE_URL"],
-        conn_max_age=600,
+database_url = os.environ.get("DATABASE_URL", "").strip()
+if database_url:
+    DATABASES["default"] = dj_database_url.parse(database_url, conn_max_age=600)
+elif not DEBUG:
+    raise ImproperlyConfigured(
+        "Production requires DATABASE_URL pointing to PostgreSQL or an explicitly mounted SQLite file."
     )
+
+if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
+    if not DEBUG and not Path(DATABASES["default"]["NAME"]).is_absolute():
+        raise ImproperlyConfigured("Production SQLite requires an absolute path on a persistent volume.")
+    # Take the single SQLite writer lock at the transaction boundary instead
+    # of failing to upgrade a stale read transaction inside a domain write.
+    DATABASES["default"].setdefault("OPTIONS", {}).update(transaction_mode="IMMEDIATE")
+elif DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Only PostgreSQL and SQLite are supported.")
 
 
 AUTH_PASSWORD_VALIDATORS = [

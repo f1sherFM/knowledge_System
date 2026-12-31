@@ -4,4 +4,5 @@ from .models import Profile
 
 
 def get_profile_for_user(*, user: User) -> Profile:
-    return Profile.objects.select_related("user").get(user=user)
+    profile, _ = Profile.objects.get_or_create(user=user)
+    return profile

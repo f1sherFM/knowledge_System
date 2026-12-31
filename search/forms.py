@@ -9,7 +9,6 @@ class SearchForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "placeholder": "Search titles, content, or tags",
-                "hx-trigger": "input changed delay:300ms, search",
             }
         ),
     )
